@@ -86,13 +86,18 @@ Every business SMS in India must use a sender name and message wording registere
 1. **MSG91 account:** sign up at <https://msg91.com>, complete the business KYC, and buy an SMS pack.
 2. **DLT entity:** register NetRush as a business ("Principal Entity") on one operator's DLT portal, for example
    Jio TrueConnect, Airtel or Vi. You need the GST certificate or other business proof. You get an **Entity ID**.
-3. **Sender name (header):** register a 6-letter header such as `NETRSH`, type "Transactional / Service".
-4. **Templates:** register the messages below as "Service Implicit" (or Transactional for the login code). In DLT
+3. **Sender name (header):** register a 6-letter header such as `NETRSH`, of the transactional / service (not
+   promotional) type.
+4. **Link MSG91:** add MSG91 as your telemarketer on the DLT portal (ask MSG91 support for their telemarketer ID).
+   Without this link, operators drop the messages.
+5. **Whitelist your links:** register `https://netrush.in` (and any other URL or phone number that appears in a
+   message) in the portal's URL / callback whitelisting. Templates with links that aren't whitelisted get rejected.
+6. **Templates:** register the messages below as "Service Implicit" (Transactional is for banks only). In DLT
    wording each changing part is written `{#var#}`.
-5. **In MSG91:** add the Entity ID and header, then for each approved template create a **Flow**, pasting the same
+7. **In MSG91:** add the Entity ID and header, then for each approved template create a **Flow**, pasting the same
    text with the variables named exactly as in the table (MSG91 writes them `##name##`). Copy each Flow's **template
    ID** into `.env`.
-6. Set `SMS_PROVIDER=msg91` and `MSG91_AUTHKEY` (MSG91 → Authkey), then run `restart.cmd`.
+8. Set `SMS_PROVIDER=msg91` and `MSG91_AUTHKEY` (MSG91 → Authkey), then run `restart.cmd`.
 
 Templates (start with the first four; any type without a flow is sent by WhatsApp instead):
 

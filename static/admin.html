@@ -65,9 +65,9 @@
           <div><label>Start</label><input id="w-start" type="time" step="3600" value="18:00"></div>
           <div><label>Hours</label><select id="w-slots"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
           <div><label>Name</label><input id="w-name"></div>
-          <div><label>Mobile</label><input id="w-phone" inputmode="tel"></div>
+          <div><label>WhatsApp number</label><input id="w-phone" inputmode="tel"></div>
           <div><label>Email (optional)</label><input id="w-email" type="email"></div>
-          <div><label>Send their messages by</label><select id="w-chan"><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option></select></div>
+          <div data-sms><label>Send their messages by</label><select id="w-chan"><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option></select></div>
         </div>
         <div id="w-pay" class="hidden" style="margin-top:14px">
           <div class="row"><div><label>Paid by</label><div class="methods" id="w-method"></div></div>
@@ -129,12 +129,12 @@
         <h2 id="p-form-h">Add person</h2>
         <div class="grid3" style="gap:12px">
           <div><label>Name</label><input id="pf-name"></div>
-          <div><label>Mobile</label><input id="pf-phone" inputmode="tel"></div>
+          <div><label>WhatsApp number</label><input id="pf-phone" inputmode="tel"></div>
           <div><label>Email</label><input id="pf-email"></div>
           <div data-lockonly><label>User ID on the door terminal (face enrolled)</label><input id="pf-lock" placeholder="e.g. 101"></div>
           <div><label>Guardian (juniors)</label><input id="pf-guardian"></div>
           <div><label>Referred by (member ID, optional)</label><input id="pf-ref" placeholder="NR-0012"></div>
-          <div><label>Messages by</label><select id="pf-chan"><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option></select></div>
+          <div data-sms><label>Messages by</label><select id="pf-chan"><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option></select></div>
         </div>
         <div class="row" style="margin-top:14px"><button id="pf-save">Save</button><button class="ghost" id="pf-cancel">Cancel</button></div>
       </div>
@@ -241,7 +241,7 @@
 
     <!-- MESSAGES -->
     <section data-panel="msgs" class="stack hidden">
-      <div class="page-head"><div><div class="eyebrow">Outbox</div><h1 style="margin-top:4px">SMS &amp; WhatsApp</h1></div></div>
+      <div class="page-head"><div><div class="eyebrow">Outbox</div><h1 style="margin-top:4px">Messages sent</h1></div></div>
       <div class="card"><div class="table-scroll"><table id="m-log"></table></div></div>
     </section>
   </main>
@@ -311,6 +311,8 @@ async function boot() {
   $$("[data-admin]").forEach(b => b.classList.toggle("hidden", !admin));
   $$("[data-lock]").forEach(b => b.classList.toggle("hidden", !A.cfg.lock));
   $$("[data-lockonly]").forEach(b => b.classList.toggle("hidden", !A.cfg.lock));
+  $$("[data-sms]").forEach(b => b.classList.toggle("hidden", !A.cfg.sms));   // SMS frozen: WhatsApp only
+  if (!A.cfg.sms) { $("#w-chan").value = "whatsapp"; $("#pf-chan").value = "whatsapp"; }
   const opts = A.cat.courts.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
   $("#w-court").innerHTML = opts; $("#k-court").innerHTML = opts;
   setMode("unpaid");
@@ -651,6 +653,7 @@ function openForm(p) {
   $("#pf-name").value = p?.name || ""; $("#pf-phone").value = p?.phone || ""; $("#pf-email").value = p?.email || "";
   $("#pf-lock").value = p?.lock_user_id || ""; $("#pf-guardian").value = p?.guardian_name || ""; $("#pf-ref").value = "";
   $("#pf-chan").value = (p && (p.pref_channel || (p.sms_opt && !p.wa_opt ? "sms" : null))) || A.cfg.default_channel || "whatsapp";
+  if (!A.cfg.sms) $("#pf-chan").value = "whatsapp";
   $("#p-form").classList.remove("hidden"); $("#pf-name").focus();
 }
 $("#p-new").onclick = () => openForm(null);

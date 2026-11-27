@@ -149,6 +149,8 @@ CHANNELS = ("whatsapp", "sms")
 
 def can_send(ch, kind=""):
     """Is a real provider connected for this channel (and message type)?"""
+    if ch == "sms" and not config.SMS_ENABLED:
+        return False   # frozen: WhatsApp only
     if ch == "sms":
         if config.SMS_PROVIDER == "console":
             return False

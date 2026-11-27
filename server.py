@@ -73,7 +73,8 @@ def get_config(req):
             "lock": config.LOCK_ENABLED, "otp": auth.otp_available(),
             "online_pay": config.ONLINE_PAY,
             "otp_channels": auth.otp_channels(), "message_channels": notify.message_channels(),
-            "default_channel": config.DEFAULT_CHANNEL, "firebase": firebase.client_config(),
+            "default_channel": config.DEFAULT_CHANNEL if config.SMS_ENABLED else "whatsapp",
+            "sms": config.SMS_ENABLED, "firebase": firebase.client_config(),
             "first_discount_pct": config.FIRST_BOOKING_DISCOUNT_PCT, "heard_options": tracking.HEARD,
             "public_url": config.PUBLIC_URL,
             "referral_reward": config.REFERRAL_REWARD,
@@ -389,8 +390,8 @@ def me(req):
 def me_prefs(req):
     """The one channel (WhatsApp or SMS) this person wants codes, reminders and messages on."""
     pref = req.body.get("pref")
-    if pref not in notify.CHANNELS:
-        raise HttpError(400, "Choose WhatsApp or SMS")
+    if pref not in notify.CHANNELS or (pref == "sms" and not config.SMS_ENABLED):
+        raise HttpError(400, "Messages are sent on WhatsApp")
     db.conn().execute("UPDATE users SET pref_channel=?, sms_opt=?, wa_opt=? WHERE id=?",
                       (pref, int(pref == "sms"), int(pref == "whatsapp"), req.user["id"]))
     return {"ok": True}

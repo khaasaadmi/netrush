@@ -34,7 +34,9 @@ def checks():
                    "WHERE channel=? AND created_at>=?", ch, day_ago)
         sent, failed = r["ok"] or 0, r["bad"] or 0
         err = db.one("SELECT error FROM notifications WHERE channel=? AND status='failed' ORDER BY id DESC LIMIT 1", ch)
-        if ch == "sms" and provider == "2factor":
+        if ch == "sms" and not config.SMS_ENABLED:
+            add(label, "ok", "Switched off on purpose: every code and message goes by WhatsApp.")
+        elif ch == "sms" and provider == "2factor":
             add(label, "ok" if not failed else "warn",
                 f"OTP codes only (2Factor): {sent} sent, {failed} failed in 24h. Other messages need WhatsApp or DLT SMS.")
         elif provider in NOT_CONNECTED:
@@ -54,8 +56,11 @@ def checks():
     from . import auth, firebase, notify
     chans = notify.message_channels()
     if not chans:
-        add("Customer messages", "warn", "No WhatsApp or SMS provider connected: booking confirmations and "
-            "door codes are only shown on screen.", "Connect WhatsApp (cheapest) and/or an SMS provider.")
+        add("Customer messages", "bad" if not config.SMS_ENABLED else "warn",
+            "WhatsApp isn't connected: login codes, booking messages and door codes reach nobody. Staff can read "
+            "door codes from the Today tab.", "Connect WhatsApp (DEPLOY.md step 6).")
+    elif not config.SMS_ENABLED:
+        add("Customer messages", "ok", "Everything goes by WhatsApp: login codes, booking messages, door codes.")
     elif len(chans) == 1:
         have, other = ("WhatsApp", "SMS") if chans[0] == "whatsapp" else ("SMS", "WhatsApp")
         add("Customer messages", "warn", f"Only {have} is connected, so customers can't choose {other}.",

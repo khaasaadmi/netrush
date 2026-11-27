@@ -22,6 +22,7 @@ os.environ.update({
     "PAYMENT_PROVIDER": "razorpay", "RAZORPAY_KEY_ID": "rzp_live_unittest", "RAZORPAY_KEY_SECRET": "unit-secret",
     "RAZORPAY_WEBHOOK_SECRET": "unit-webhook-secret",
     "SMS_PROVIDER": "twilio", "WHATSAPP_PROVIDER": "meta",
+    "SMS_ENABLED": "1",                  # most tests cover both channels; test_whatsapp_only switches SMS off
 })
 
 from app import (access, analytics, auth, bookings, clock, config, db, health,  # noqa: E402

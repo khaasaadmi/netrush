@@ -49,7 +49,7 @@ async function load() {
   $("#facility").textContent = CFG.facility;
   let r;
   try { r = await api(`/api/booking?ref=${encodeURIComponent(REF)}&k=${encodeURIComponent(K)}`); }
-  catch (e) { $("#root").innerHTML = `<div class="card"><h2>Booking not found</h2><p class="muted">Check the link in your confirmation message, or <a href="/portal">log in with your mobile number</a> to see your bookings.</p></div>`; return; }
+  catch (e) { $("#root").innerHTML = `<div class="card"><h2>Booking not found</h2><p class="muted">Check the link in your confirmation message, or <a href="/portal">log in with your number</a> to see your bookings.</p></div>`; return; }
   POLICY = r.refund_policy; render(r.booking);
 }
 
@@ -93,12 +93,12 @@ function render(b) {
 
   const door = ok && CFG.lock && !b.door_code ? `<div class="dark">
       <div class="eyebrow" style="color:rgb(255 255 255 / .55)">Your door code</div>
-      <p style="margin:8px 0 0">Arrives by <b>${b.notify_channel === "sms" ? "SMS" : "WhatsApp"}</b> ${CFG.door_code_lead_min} minutes before your slot.
+      <p style="margin:8px 0 0">Arrives on <b>${CFG.sms && b.notify_channel === "sms" ? "SMS" : "WhatsApp"}</b> ${CFG.door_code_lead_min} minutes before your slot.
         Type it on the keypad at the entrance to walk in.</p></div>`
     : ok && CFG.lock && b.door_code ? `<div class="dark">
       <div class="eyebrow" style="color:rgb(255 255 255 / .55)">Your door code</div>
       <div class="dots">${"••••••".split("").map(() => "<i>•</i>").join("")}</div>
-      <p style="margin:0">Sent to your phone by <b>SMS &amp; WhatsApp</b>. Type it on the keypad at the entrance.</p>
+      <p style="margin:0">Sent to you on <b>${CFG.sms && b.notify_channel === "sms" ? "SMS" : "WhatsApp"}</b>. Type it on the keypad at the entrance.</p>
       <p class="muted small" style="margin:8px 0 0">Works ${niceDate(b.door_code.valid_from)} ${hhmm(b.door_code.valid_from)}–${hhmm(b.door_code.valid_to)}.</p>
     </div>` : "";
 

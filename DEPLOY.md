@@ -78,7 +78,10 @@ home/arena address stays private.
 3. Check <https://netrush.in> loads and <https://netrush.in/healthz> shows `{"ok": true}` (that one goes all the
    way to the laptop).
 
-## 5. SMS through MSG91 (login codes, door codes, booking messages)
+## 5. SMS through MSG91 (switched off for now: skip this step)
+
+NetRush runs on **WhatsApp only** (`SMS_ENABLED=0`). Everything here is kept for later, if you decide to add SMS:
+do these steps, then set `SMS_ENABLED=1` and `SMS_PROVIDER=msg91`.
 
 Every business SMS in India must use a sender name and message wording registered on the government's
 **DLT** system. You register once; MSG91 then sends with those templates.
@@ -129,15 +132,15 @@ so nobody misses a door code.
 2. <https://developers.facebook.com> → Create app → Business → add **WhatsApp**. Add your NetRush phone number
    (one not already used on the WhatsApp app) and verify it.
 3. Create a **permanent access token** (System user with the WhatsApp permission). Note the **Phone number ID**.
-4. In WhatsApp Manager create templates with the names in `.env.example` (`door_code`, `booking_confirmed`,
-   `login_otp`, …). Use category **Utility**, and **Authentication** for `login_otp`. The `{{1}}, {{2}}…`
-   placeholders follow the variable order in the table above.
+4. In WhatsApp Manager create the templates listed in **GO-LIVE.md → "WhatsApp templates to create"** (exact
+   names, category, and wording that keeps the `{{1}}, {{2}}…` order).
 5. Set `WHATSAPP_PROVIDER=meta`, `WA_TOKEN`, `WA_PHONE_NUMBER_ID`, then run `restart.cmd`.
 
 Template approval usually takes minutes to a day. Going to Meta directly (as the system does) avoids the monthly
 platform fee that WhatsApp resellers charge.
 
-**Guests can't receive door codes until at least one of WhatsApp or MSG91 is connected.**
+**WhatsApp is the only channel, so nobody receives a code or message until it's connected.** Until then the desk
+reads door codes from Admin → Today.
 
 ## 7. ZKTeco MiniAC Plus: one-time terminal setup (with your installer)
 

@@ -66,10 +66,10 @@
       </div>
 
       <div id="l-guest" class="hidden">
-      <p class="small muted">Guests: enter your mobile number and we'll send a 6-digit code. Members, use the Member tab.</p>
+      <p class="small muted">Guests: enter your WhatsApp number and we'll send a 6-digit code on WhatsApp. Members, use the Member tab.</p>
       <div class="hint hidden" id="l-ref" style="margin-bottom:12px"></div>
       <div id="l-step1">
-        <div class="field"><label for="l-phone">Mobile number</label><input id="l-phone" autocomplete="tel" inputmode="tel" placeholder="10-digit mobile"></div>
+        <div class="field"><label for="l-phone">WhatsApp number</label><input id="l-phone" autocomplete="tel" inputmode="tel" placeholder="10-digit number on WhatsApp"></div>
         <div class="field" id="l-chan-f"><label>Send my code by</label><div id="l-chan"></div></div>
         <button id="l-send" class="block" style="margin-top:16px">Send code</button>
       </div>
@@ -130,7 +130,7 @@ async function load() {
       $("#l-ref").innerHTML = `<b>You were invited by member ${esc(ref)}.</b> Sign up and take a membership: they get ₹${CFG.referral_reward} off, and you join the club.`; }
     if (ref) setTab("guest");
     channelPicker($("#l-chan"), CFG.otp_channels, CFG.default_channel);
-    $("#l-chan-f").classList.toggle("hidden", !CFG.otp_channels.length);
+    $("#l-chan-f").classList.toggle("hidden", CFG.otp_channels.length < 2);
     if (!CFG.otp) { $("#l-off").classList.remove("hidden"); $("#l-send").disabled = true;
       $("#l-off").innerHTML = `Online login is being set up. For now, call <a href="tel:${esc(CFG.arena.phone.replace(/\s/g, ""))}"><b>${esc(CFG.arena.phone)}</b></a> for anything about your membership or booking.`; }
   }
@@ -314,7 +314,7 @@ function render(s) {
     </tbody></table>` : `<div class="empty">No entries yet.</div>`}</div>` : "";
 
   const myChan = u.pref_channel || (u.sms_opt && !u.wa_opt ? "sms" : u.wa_opt && !u.sms_opt ? "whatsapp" : CFG.default_channel);
-  const prefs = `<div class="card"><h2>How we message you</h2>
+  const prefs = !CFG.sms ? "" : `<div class="card"><h2>How we message you</h2>
     <p class="small muted">Codes, booking messages and plan reminders (7 days before it ends, and on the last day) come on the one channel you choose.</p>
     <div id="p-chan"></div></div>`;
 
@@ -358,8 +358,8 @@ function render(s) {
       toast(r.refund.amount ? `Cancelled. ${rupees(r.refund.amount)} refund on its way.` : r.refund.club_hours_back !== undefined ? r.refund.note : "Booking cancelled."); load(); }
     catch (e) { toast(e.message, true); }
   });
-  channelPicker($("#p-chan"), ["whatsapp", "sms"], myChan);
-  $("#p-chan").addEventListener("change", async () => {
+  if ($("#p-chan")) channelPicker($("#p-chan"), ["whatsapp", "sms"], myChan);
+  if ($("#p-chan")) $("#p-chan").addEventListener("change", async () => {
     try { await api("/api/me/prefs", { pref: $("#p-chan").dataset.value }); toast(`Saved: we'll use ${CHANNEL_LABEL[$("#p-chan").dataset.value]}`); }
     catch (e) { toast(e.message, true); load(); }
   });

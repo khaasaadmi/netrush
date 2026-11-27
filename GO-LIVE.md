@@ -10,8 +10,7 @@ Every ID or key goes into **one file**, `C:\netrush\.env`, on the arena laptop. 
 
 | What | Where | Typical wait | Needed for |
 |---|---|---|---|
-| DLT registration (entity + sender name + templates) | Jio TrueConnect, Airtel or Vi DLT portal | 2–7 days | Any SMS in India |
-| Meta Business verification + WhatsApp templates | business.facebook.com, developers.facebook.com | 1–5 days | WhatsApp messages |
+| Meta Business verification + WhatsApp templates | business.facebook.com, developers.facebook.com | 1–5 days | **Every** code and message (SMS is switched off) |
 | Razorpay account KYC | dashboard.razorpay.com | 2–5 days | "Pay now" and online renewals |
 | Domain `netrush.in` moved to Cloudflare | Cloudflare + your domain seller | a few hours | The website address |
 
@@ -31,11 +30,9 @@ the venue, and the desk reads door codes from Admin → Today.
 | `ZK_COMM_KEY` | The terminal's connection password (`0` = none) | Terminal: Menu → Comm. → PC Connection |
 | `DOOR_KEYPAD_STEPS` | What a guest types at the keypad | Confirm with the installer on the real terminal |
 | `BACKUP_DIR` | Folder for the daily backup | A Google Drive / OneDrive folder synced on the laptop, e.g. `C:\Users\<you>\Google Drive\NetRush backups` |
-| `MSG91_AUTHKEY` | Lets the server send SMS | MSG91 → (top right) Authkey |
-| `MSG91_FLOW_LOGIN`, `_DOOR_CODE`, `_BOOKING`, `_RESERVED` (+ optional others) | One ID per approved SMS template | MSG91 → Flow → create a flow per DLT-approved template → copy its template ID |
 | `WA_TOKEN` | Permanent WhatsApp access token | Meta Business settings → System users → Generate token (WhatsApp permissions) |
 | `WA_PHONE_NUMBER_ID` | Your WhatsApp sender number's ID (not the phone number) | developers.facebook.com → your app → WhatsApp → API setup |
-| (template names) | `door_code`, `booking_confirmed`, `login_otp`, … | Create them in WhatsApp Manager with exactly these names |
+| (template names) | `door_code`, `booking_confirmed`, `login_otp`, … | Create them in WhatsApp Manager: see "WhatsApp templates to create" below |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Live API keys (`rzp_live_…`) | Razorpay → Account & Settings → API keys |
 | `RAZORPAY_WEBHOOK_SECRET` | A secret you invent for the webhook | Razorpay → Webhooks → add `https://netrush.in/api/payments/razorpay-webhook`, event `payment.captured` |
 | `CLUB_PRICE_MONTHLY` | Club membership price per month | Your decision (leave 0 to type the amount at the desk) |
@@ -44,7 +41,6 @@ And switch these on once the matching IDs are in:
 
 | Setting | Set to | When |
 |---|---|---|
-| `SMS_PROVIDER` | `msg91` | MSG91 authkey + at least the login and door-code flows are in |
 | `WHATSAPP_PROVIDER` | `meta` | WhatsApp token, number ID and templates are approved |
 | `PAYMENT_PROVIDER` | `razorpay` | Live Razorpay keys are in |
 
@@ -88,9 +84,44 @@ From then on: change settings → `restart.cmd`; new version from GitHub → `up
 
 ## As approvals arrive
 
-12. **MSG91 approved:** paste the authkey and flow IDs, `SMS_PROVIDER=msg91`, `restart.cmd`.
-13. **WhatsApp approved:** paste token and number ID, `WHATSAPP_PROVIDER=meta`, `restart.cmd`.
-14. **Razorpay live:** paste keys and webhook secret, `PAYMENT_PROVIDER=razorpay`, `restart.cmd`.
+12. **WhatsApp approved:** paste token and number ID, `WHATSAPP_PROVIDER=meta`, `restart.cmd`.
+13. **Razorpay live:** paste keys and webhook secret, `PAYMENT_PROVIDER=razorpay`, `restart.cmd`.
+
+## WhatsApp templates to create
+
+Everything (login codes, booking messages, door codes, reminders) goes by WhatsApp, so create these in
+**WhatsApp Manager → Message templates**, language **English**. The name must match exactly. The `{{1}}, {{2}}…`
+must be in this order: the server fills them in that order. Meta rejects a template that starts or ends with a
+`{{n}}`, so keep the wording below (you can change the words around the numbers).
+
+| Name | Category | Text |
+|---|---|---|
+| `login_otp` | **Authentication** | Meta's fixed text ("{{1}} is your verification code"), with a **Copy code** button |
+| `door_code` | Utility | `Hi {{1}}, your NetRush entry code for {{3}} is {{2}}. It works from {{4}} to {{5}}. At the door keypad type the code, press OK, then type it again and press OK. Enjoy your game!` |
+| `booking_confirmed` | Utility | `Hi {{1}}, booking {{2}} is confirmed: {{3}}, {{4}}. Your door entry code will be sent {{5}} minutes before your slot. See you at NetRush!` |
+| `reservation_received` | Utility | `Hi {{1}}, we are holding {{3}}, {{4}} for you (ref {{2}}, {{7}}). Confirm by {{5}}: pay online from your booking link or call {{6}}. After that the slot is released.` |
+| `reservation_released` | Utility | `Hi {{1}}, your reservation {{2}} ({{3}}, {{4}}) was not confirmed in time and has been released. Book again any time at netrush.in/book` |
+| `booking_cancelled` | Utility | `Hi {{1}}, booking {{2}} ({{3}}, {{4}}) is cancelled. {{5}} Thank you, NetRush.` |
+| `refund_issued` | Utility | `Hello, {{1}} has been refunded for {{2}}. It reaches your account in {{3}}. NetRush` |
+| `membership_confirmed` | Utility | `Hi {{1}}, your {{2}} is active until {{3}}. {{4}} Welcome to NetRush!` |
+| `membership_reminder` | Utility | `Hi {{1}}, your {{2}} membership {{4}} ({{3}}). Renew at netrush.in/portal or at the desk to keep playing.` |
+| `academy_fee_reminder` | Utility | `Hi {{1}}, academy fees for {{2}} are paid until {{3}} and {{4}}. Please renew to continue training.` |
+| `referral_reward` | Utility | `Hi {{1}}, {{2}} just joined NetRush with your referral. {{3}} credit added: you now have {{4}} off your next membership payment. Thank you!` |
+| `event_enquiry` (to staff) | Utility | `New event enquiry from {{1}} ({{2}}) for {{3}} people. Message: {{4}}. Details in Admin > Events.` |
+
+- The door-code sentence about the keypad must be what guests really type on your terminal: confirm it with the
+  installer before submitting, and put the same sentence in `DOOR_KEYPAD_STEPS`.
+- Submit the first four first; they're what a guest needs. Approval usually takes minutes to a few hours.
+- Meta adds the sample values it asks for; use realistic ones (e.g. `Riya`, `482913`, `Badminton Court 1`).
+
+## SMS is switched off
+
+Every login code, booking message and door code goes by **WhatsApp only** (`SMS_ENABLED=0`, the default). The site
+asks for a WhatsApp number and never offers SMS. Customers verify their number with a code sent on WhatsApp.
+Firebase is off too: its phone login works by SMS and is billed per SMS beyond a small daily test allowance.
+
+To bring SMS back later: register on DLT and set up MSG91 (DEPLOY.md step 5), fill in the `MSG91_*` settings,
+set `SMS_ENABLED=1` and `SMS_PROVIDER=msg91`, and run `restart.cmd`. Customers can then choose WhatsApp or SMS.
 
 ## Before opening the doors
 

@@ -31,7 +31,8 @@ class FirebaseError(Exception):
 
 
 def enabled():
-    return bool(config.FIREBASE_PROJECT_ID and config.FIREBASE_API_KEY)
+    # Firebase phone login sends SMS, so it is off while SMS is frozen (WhatsApp only).
+    return config.SMS_ENABLED and bool(config.FIREBASE_PROJECT_ID and config.FIREBASE_API_KEY)
 
 
 def client_config():

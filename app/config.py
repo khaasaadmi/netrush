@@ -92,6 +92,9 @@ REMINDER_DAYS = [int(x) for x in env("REMINDER_DAYS", "7,0").split(",")]
 REMINDER_HOUR = env_int("REMINDER_HOUR", 10)  # local hour the daily reminder run happens
 
 # Providers
+# SMS is frozen: every code and message goes by WhatsApp. SMS in India needs DLT registration; to bring it
+# back later, register on DLT, fill in the MSG91 settings and set SMS_ENABLED=1 (see DEPLOY.md step 5).
+SMS_ENABLED = env("SMS_ENABLED", "0") == "1"
 SMS_PROVIDER = env("SMS_PROVIDER", "console")            # console | twilio | msg91 | 2factor (OTP only)
 TWOFACTOR_API_KEY = env("TWOFACTOR_API_KEY")
 TWOFACTOR_TEMPLATE = env("TWOFACTOR_TEMPLATE", "OTP1")

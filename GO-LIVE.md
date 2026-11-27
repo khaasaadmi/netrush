@@ -47,8 +47,8 @@ And switch these on once the matching IDs are in:
 Two more accounts with no ID in `.env`:
 
 - **Cloudflare** (free): owns the `netrush.in` DNS and runs the tunnel `api.netrush.in → laptop`. The tunnel
-  token is installed once on the laptop as a Windows service (DEPLOY.md step 3).
-- **Netlify** (free): serves the pages from the GitHub repo `khaasaadmi/netrush` (DEPLOY.md step 4).
+  token is installed once on the laptop as a Windows service (DEPLOY.md steps 3–4).
+- **Netlify** (free): serves the pages from the GitHub repo `khaasaadmi/netrush` (DEPLOY.md step 5).
 
 ## Day 1: the spare laptop becomes the server
 
@@ -120,12 +120,12 @@ Every login code, booking message and door code goes by **WhatsApp only** (`SMS_
 asks for a WhatsApp number and never offers SMS. Customers verify their number with a code sent on WhatsApp.
 Firebase is off too: its phone login works by SMS and is billed per SMS beyond a small daily test allowance.
 
-To bring SMS back later: register on DLT and set up MSG91 (DEPLOY.md step 5), fill in the `MSG91_*` settings,
+To bring SMS back later: register on DLT and set up MSG91 (DEPLOY.md, appendix), fill in the `MSG91_*` settings,
 set `SMS_ENABLED=1` and `SMS_PROVIDER=msg91`, and run `restart.cmd`. Customers can then choose WhatsApp or SMS.
 
 ## Before opening the doors
 
-Run the launch-day checklist at the end of [DEPLOY.md](DEPLOY.md): a real booking on each channel, the door code
+Run the launch-day checklist at the end of [DEPLOY.md](DEPLOY.md): a real booking with messages on WhatsApp, the door code
 opening the door 10 minutes before, a member login, a club booking using up one hour, and the laptop going offline
 while the door keeps working for faces.
 

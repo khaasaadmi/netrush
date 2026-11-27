@@ -93,7 +93,7 @@ REMINDER_HOUR = env_int("REMINDER_HOUR", 10)  # local hour the daily reminder ru
 
 # Providers
 # SMS is frozen: every code and message goes by WhatsApp. SMS in India needs DLT registration; to bring it
-# back later, register on DLT, fill in the MSG91 settings and set SMS_ENABLED=1 (see DEPLOY.md step 5).
+# back later, register on DLT, fill in the MSG91 settings and set SMS_ENABLED=1 (see the appendix of DEPLOY.md).
 SMS_ENABLED = env("SMS_ENABLED", "0") == "1"
 SMS_PROVIDER = env("SMS_PROVIDER", "console")            # console | twilio | msg91 | 2factor (OTP only)
 TWOFACTOR_API_KEY = env("TWOFACTOR_API_KEY")
@@ -126,7 +126,7 @@ MSG91_FLOWS = {
 
 WA_TOKEN = env("WA_TOKEN")
 WA_PHONE_NUMBER_ID = env("WA_PHONE_NUMBER_ID")
-WA_API_VERSION = env("WA_API_VERSION", "v20.0")
+WA_API_VERSION = env("WA_API_VERSION", "v23.0")  # Meta retires each version about 2 years after release
 WA_LANG = env("WA_LANG", "en")
 # Business-initiated WhatsApp messages must use Meta-approved templates.
 WA_TEMPLATES = {

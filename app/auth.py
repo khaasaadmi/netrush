@@ -309,11 +309,47 @@ def admin_login(phone, password):
     return new_session(u["id"])
 
 
-def new_session(user_id):
+def staff_code_required():
+    """Staff logins need a WhatsApp code once WhatsApp is connected (until then, password only)."""
+    return config.STAFF_LOGIN_CODE and notify.can_send("whatsapp", "login_otp")
+
+
+def staff_login(phone, password, code=None, ip=None):
+    """Staff login. Step 1: phone + password; if codes are on, a 6-digit code goes to that staff phone on WhatsApp
+    and this returns None. Step 2: the same phone + password + code returns the session token. A stolen password
+    is useless without the staff member's phone."""
+    phone = normalize_phone(phone)
+    if password in ("admin123", "desk123"):
+        raise AuthError("This login still has its default password. Set ADMIN_PASSWORD and "
+                        "RECEPTION_PASSWORD in the settings, then restart.")
+    u = db.one("SELECT id, password_hash FROM users WHERE phone=? AND role IN ('admin','reception')", phone)
+    if not u or not check_password(password or "", u["password_hash"]):
+        raise AuthError("Wrong phone or password")
+    if not staff_code_required():
+        return new_session(u["id"], staff=True)
+    if not (code or "").strip():
+        prev = db.one("SELECT expires_at FROM login_otps WHERE phone=?", phone)
+        if prev and clock.parse(prev["expires_at"]) - timedelta(minutes=OTP_TTL_MIN - 1) >= clock.now():
+            raise AuthError("A code was just sent to your WhatsApp. Please wait a minute before asking again.")
+        if not _ip_allowed(ip):
+            raise AuthError("Too many codes requested. Please try again in a few minutes.")
+        new = f"{secrets.randbelow(1_000_000):06d}"
+        db.conn().execute(
+            "INSERT INTO login_otps(phone,code_hash,expires_at,attempts) VALUES(?,?,?,0) ON CONFLICT(phone) DO UPDATE "
+            "SET code_hash=excluded.code_hash, expires_at=excluded.expires_at, attempts=0",
+            (phone, _code_hash(phone, new), clock.fmt(clock.now() + timedelta(minutes=OTP_TTL_MIN))))
+        notify.send("login_otp", phone, {"code": new}, channels=["whatsapp"])
+        return None
+    consume_code(phone, code)
+    return new_session(u["id"], staff=True)
+
+
+def new_session(user_id, staff=False):
     token = secrets.token_urlsafe(32)
+    life = timedelta(hours=config.STAFF_SESSION_HOURS) if staff else timedelta(days=SESSION_DAYS)
     db.conn().execute(
         "INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)",
-        (token, user_id, clock.fmt(clock.now() + timedelta(days=SESSION_DAYS))),
+        (token, user_id, clock.fmt(clock.now() + life)),
     )
     return token
 

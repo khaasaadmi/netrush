@@ -3,7 +3,7 @@ from datetime import date as Date, timedelta
 
 import json
 
-from . import access, club, clock, config, db, notify, payments, seed
+from . import access, club, clock, config, db, invoices, notify, payments, seed
 
 
 class MemberError(Exception):
@@ -71,9 +71,9 @@ def status(user_id):
         "upcoming_bookings": bookings,
         "recent_entries": entries,
         "referral": referral_summary(user_id),
-        "membership_offer": {"plan": seed.ONLINE_PLAN, "monthly": config.ONLINE_MEMBERSHIP_MONTHLY,
-                             "months": config.ONLINE_MEMBERSHIP_MONTH_OPTIONS,
-                             "starts": _next_start(user_id).isoformat()},
+        "membership_offer": _offer(user_id),
+        "invoices": [{k: i[k] for k in ("number", "description", "amount", "paid", "balance", "status", "url",
+                                        "created_at", "period_from", "period_to")} for i in invoices.for_user(user_id)],
         "refund_policy": bk.refund_policy_text(),
         "club": club.usage(user_id),
     }
@@ -190,40 +190,113 @@ def referral_summary(user_id):
             "can_enter_code": not is_member and not u["referred_by"]}
 
 
-def add_membership(user_id, plan_id, months=1, staff=None, method="cash"):
-    """Sold at the desk (records the cash / UPI / card payment) — new or renewal.
-    Any referral credit the member has is taken off automatically."""
+def _nice(d):
+    return Date.fromisoformat(d).strftime("%d %b %Y") if d else ""
+
+
+def _received(received, due):
+    """What the desk actually took now: the full amount unless they typed a smaller one (a part payment)."""
+    got = due if received in (None, "") else int(received)
+    if not 0 <= got <= due:
+        raise MemberError(f"Amount received should be between 0 and {due}")
+    return got
+
+
+def onboard(user_id, plan_name, valid_until, link=None):
+    """After a sale or an import. A person without a login gets one: their member ID and a temporary password
+    on WhatsApp, with the login link and their invoice. Someone who already has a login gets a renewal note.
+    Returns the temporary password (shown once at the desk too, in case WhatsApp is down), or None."""
+    from .auth import issue_member_login, member_id
+    u = db.one("SELECT id, name, phone, password_hash FROM users WHERE id=?", user_id)
+    first = u["name"].split()[0]
+    link = link or f"{config.PUBLIC_URL}/portal"
+    if not u["password_hash"]:
+        pw = issue_member_login(user_id)
+        notify.send("member_welcome", u["phone"], {
+            "name": first, "member_id": member_id(user_id), "password": pw, "plan": plan_name,
+            "valid_until": _nice(valid_until), "login_url": f"{config.PUBLIC_URL}/portal", "account_url": link})
+        return pw
+    notify.send("membership_renewed", u["phone"], {"name": first, "plan": plan_name, "valid_until": _nice(valid_until),
+                                                    "invoice_url": link})
+    return None
+
+
+def add_membership(user_id, plan_id, months=1, staff=None, method="cash", received=None):
+    """Sold at the desk, new or renewal. `received` is what was taken now (a part payment leaves a balance to
+    collect later). Referral credit is taken off first. Creates the invoice and sends the WhatsApp message."""
     plan = db.one("SELECT * FROM plans WHERE id=?", plan_id)
     if not plan:
         raise MemberError("Unknown plan")
     months = int(months)
     if not 1 <= months <= 12:
         raise MemberError("1 to 12 months")
-    with db.tx() as c:
-        mid = _insert_membership(c, user_id, plan, months)
     u = db.one("SELECT phone, credit FROM users WHERE id=?", user_id)
     total = plan["price"] * months
     credit_used = min(u["credit"], total)
-    payments.record_desk("membership", mid, total - credit_used, u["phone"], user_id, staff or "desk",
-                         {"months": months, "credit_used": credit_used}, method=method)
+    got = _received(received, total - credit_used)
+    with db.tx() as c:
+        mid = _insert_membership(c, user_id, plan, months)
+        c.execute("UPDATE memberships SET price=? WHERE id=?", (total, mid))
+    if got or not (total - credit_used):
+        payments.record_desk("membership", mid, got, u["phone"], user_id, staff or "desk",
+                             {"months": months, "credit_used": credit_used}, method=method if got else "credit")
     _use_credit(user_id, credit_used)
     _reward_referrer(user_id)
     access.sync_member_access()
-    return {**db.one("SELECT * FROM memberships WHERE id=?", mid), "credit_used": credit_used,
-            "paid": total - credit_used}
+    m = db.one("SELECT * FROM memberships WHERE id=?", mid)
+    inv = invoices.create("membership", mid, user_id, f"{plan['name']}, {months} month{'s' if months > 1 else ''}",
+                          total - credit_used, m["start_date"], m["end_date"], credit_used, staff)
+    pw = onboard(user_id, plan["name"], m["end_date"], inv["url"])
+    return {**m, "credit_used": credit_used, "paid": got, "balance": inv["balance"], "invoice": inv["number"],
+            "temp_password": pw}
+
+
+def import_member(user_id, plan_id, valid_until, staff=None):
+    """Launch day: a member who already paid before the new system. Their plan runs from today to the renewal
+    date the desk enters; nothing is charged. They get their login on WhatsApp like a new member."""
+    plan = db.one("SELECT * FROM plans WHERE id=?", plan_id)
+    if not plan:
+        raise MemberError("Unknown plan")
+    try:
+        until = Date.fromisoformat(valid_until)
+    except (TypeError, ValueError):
+        raise MemberError("Enter the date their current plan ends")
+    if until < clock.today():
+        raise MemberError("That date has passed. Sell them a new plan instead.")
+    mid = db.conn().execute("INSERT INTO memberships(user_id,plan_id,start_date,end_date,created_at,price) "
+                            "VALUES(?,?,?,?,?,0)", (user_id, plan["id"], clock.today().isoformat(), until.isoformat(),
+                                                   clock.fmt(clock.now()))).lastrowid
+    access.sync_member_access()
+    return {**db.one("SELECT * FROM memberships WHERE id=?", mid), "temp_password": onboard(user_id, plan["name"],
+                                                                                            until.isoformat())}
+
+
+def _current_plan(user_id):
+    """The plan a member renews online: their latest one, if it's still on sale."""
+    return db.one("SELECT p.* FROM memberships m JOIN plans p ON p.id=m.plan_id WHERE m.user_id=? AND p.active=1 "
+                  "ORDER BY m.end_date DESC LIMIT 1", user_id)
+
+
+def _offer(user_id):
+    p = _current_plan(user_id)
+    if not p:
+        return None
+    return {"plan_id": p["id"], "plan": p["name"], "monthly": p["price"], "months": config.MEMBERSHIP_MONTH_OPTIONS,
+            "starts": _next_start(user_id).isoformat()}
 
 
 def order_membership(user_id, months):
-    """Portal: start an online payment for the online monthly plan."""
+    """Portal: renew their current plan online for 1, 3 or 6 months."""
     months = int(months)
-    if months not in config.ONLINE_MEMBERSHIP_MONTH_OPTIONS:
+    if months not in config.MEMBERSHIP_MONTH_OPTIONS:
         raise MemberError("Pick one of the offered durations")
-    if not db.one("SELECT 1 AS x FROM memberships WHERE user_id=?", user_id):
+    plan = _current_plan(user_id)
+    if not plan:
         raise MemberError("New memberships are set up at the reception. Online payment is for renewals.")
     u = db.one("SELECT id, phone, credit FROM users WHERE id=?", user_id)
-    total = config.ONLINE_MEMBERSHIP_MONTHLY * months
+    total = plan["price"] * months
     credit_used = min(u["credit"], total)
-    meta = {"months": months, "credit_used": credit_used}
+    meta = {"months": months, "credit_used": credit_used, "plan_id": plan["id"]}
     if total - credit_used == 0:  # fully covered by referral credit: nothing to send to the gateway
         p = payments.record_desk("membership", None, 0, u["phone"], user_id, "credit", meta, method="credit")
         complete_membership(p)
@@ -237,59 +310,88 @@ def order_membership(user_id, months):
 
 def complete_membership(p):
     """Payment for a membership has been verified (checkout or webhook): create it, exactly once."""
-    plan = db.one("SELECT * FROM plans WHERE id=?", seed.online_plan_id())
     meta = json.loads(p["meta"] or "{}")
+    plan = db.one("SELECT * FROM plans WHERE id=?", meta.get("plan_id") or seed.online_plan_id())
     months = meta.get("months", 1)
     with db.tx() as c:
         row = c.execute("SELECT ref_id FROM payments WHERE id=?", (p["id"],)).fetchone()
         if row["ref_id"]:
             return db.one("SELECT * FROM memberships WHERE id=?", row["ref_id"])  # already fulfilled
         mid = _insert_membership(c, p["user_id"], plan, months)
+        c.execute("UPDATE memberships SET price=? WHERE id=?", (plan["price"] * months, mid))
         c.execute("UPDATE payments SET ref_id=? WHERE id=?", (mid, p["id"]))
     _use_credit(p["user_id"], meta.get("credit_used", 0))
     _reward_referrer(p["user_id"])
     access.sync_member_access()
     m = db.one("SELECT * FROM memberships WHERE id=?", mid)
-    u = db.one("SELECT name, phone, lock_user_id FROM users WHERE id=?", p["user_id"])
-    notify.send("membership_confirmed", u["phone"], {
-        "name": u["name"].split()[0], "plan": plan["name"],
-        "end_date": Date.fromisoformat(m["end_date"]).strftime("%d %b %Y"),
-        "access": ("Your face-recognition entry is active." if u["lock_user_id"] else
-                   "Visit the front desk once to register your face for door entry.")
-        if config.LOCK_ENABLED else "Show your member ID at the reception when you visit.",
-    }, dedupe_key=f"memok:{mid}")
+    inv = invoices.create("membership", mid, p["user_id"], f"{plan['name']}, {months} month{'s' if months > 1 else ''}",
+                          p["amount"], m["start_date"], m["end_date"], meta.get("credit_used", 0), "online")
+    onboard(p["user_id"], plan["name"], m["end_date"], inv["url"])
     return m
 
 
-def enroll(user_id, batch_id, level=None, months=1, staff=None, method="cash"):
-    b = db.one("SELECT id, monthly_fee FROM academy_batches WHERE id=?", batch_id)
+def collect(kind, ref_id, amount, staff, method="cash"):
+    """The desk collects (part of) the balance on a membership, club or academy invoice."""
+    inv = invoices.for_ref(kind, ref_id)
+    if not inv:
+        raise MemberError("No invoice found for that")
+    amount = int(amount or 0)
+    if not 0 < amount <= inv["balance"]:
+        raise MemberError(f"Amount should be between 1 and the balance of {inv['balance']}")
+    u = db.one("SELECT name, phone FROM users WHERE id=?", inv["user_id"])
+    payments.record_desk(kind, ref_id, amount, u["phone"], inv["user_id"], staff, {"invoice": inv["number"]},
+                         method=method)
+    inv = invoices.get(inv["id"])
+    notify.send("payment_received", u["phone"], {
+        "name": u["name"].split()[0], "amount": f"Rs {amount}", "what": inv["description"],
+        "balance": f"Rs {inv['balance']}", "invoice_url": inv["url"]})
+    return inv
+
+
+def enroll(user_id, batch_id, level=None, months=1, staff=None, method="cash", received=None):
+    b = db.one("SELECT id, name, monthly_fee FROM academy_batches WHERE id=?", batch_id)
     if not b:
         raise MemberError("Unknown batch")
-    until = clock.today() + timedelta(days=30 * int(months) - 1)
+    months = int(months)
+    got = _received(received, b["monthly_fee"] * months)
+    until = clock.today() + timedelta(days=30 * months - 1)
     eid = db.conn().execute("INSERT INTO academy_enrollments(user_id,batch_id,level,fee_paid_until,created_at) "
                             "VALUES(?,?,?,?,?)", (user_id, batch_id, level, until.isoformat(),
                                                   clock.fmt(clock.now()))).lastrowid
-    _record_fee(eid, int(months), staff, method)
+    _record_fee(eid, months, staff, method, got)
     access.sync_member_access()
-    return db.one("SELECT * FROM academy_enrollments WHERE id=?", eid)
+    inv = invoices.create("academy", eid, user_id, f"Academy: {b['name']}, {months} month{'s' if months > 1 else ''}",
+                          b["monthly_fee"] * months, clock.today().isoformat(), until.isoformat(), 0, staff)
+    pw = onboard(user_id, f"academy place ({b['name']})", until.isoformat(), inv["url"])
+    return {**db.one("SELECT * FROM academy_enrollments WHERE id=?", eid), "temp_password": pw,
+            "balance": inv["balance"], "invoice": inv["number"]}
 
 
-def _record_fee(enrollment_id, months, staff, method="cash"):
+def _record_fee(enrollment_id, months, staff, method="cash", amount=None):
     e = db.one("SELECT e.user_id, u.phone, b.monthly_fee FROM academy_enrollments e JOIN users u ON u.id=e.user_id "
                "JOIN academy_batches b ON b.id=e.batch_id WHERE e.id=?", enrollment_id)
-    payments.record_desk("academy", enrollment_id, e["monthly_fee"] * months, e["phone"], e["user_id"],
-                         staff or "desk", {"months": months}, method=method)
+    amount = e["monthly_fee"] * months if amount is None else amount
+    if amount:
+        payments.record_desk("academy", enrollment_id, amount, e["phone"], e["user_id"],
+                             staff or "desk", {"months": months}, method=method)
 
 
-def pay_academy_fee(enrollment_id, months=1, staff=None, method="cash"):
-    e = db.one("SELECT * FROM academy_enrollments WHERE id=?", enrollment_id)
+def pay_academy_fee(enrollment_id, months=1, staff=None, method="cash", received=None):
+    e = db.one("SELECT e.*, b.name AS batch, b.monthly_fee FROM academy_enrollments e "
+               "JOIN academy_batches b ON b.id=e.batch_id WHERE e.id=?", enrollment_id)
     if not e:
         raise MemberError("Unknown enrollment")
+    months = int(months)
+    got = _received(received, e["monthly_fee"] * months)
     base = max(Date.fromisoformat(e["fee_paid_until"]), clock.today() - timedelta(days=1))
-    until = base + timedelta(days=30 * int(months))
+    until = base + timedelta(days=30 * months)
     db.conn().execute("UPDATE academy_enrollments SET fee_paid_until=? WHERE id=?", (until.isoformat(), enrollment_id))
-    _record_fee(enrollment_id, int(months), staff, method)
+    _record_fee(enrollment_id, months, staff, method, got)
     access.sync_member_access()
+    inv = invoices.create("academy", enrollment_id, e["user_id"],
+                          f"Academy: {e['batch']}, {months} month{'s' if months > 1 else ''}", e["monthly_fee"] * months,
+                          (base + timedelta(days=1)).isoformat(), until.isoformat(), 0, staff)
+    onboard(e["user_id"], f"academy place ({e['batch']})", until.isoformat(), inv["url"])
     return until.isoformat()
 
 
@@ -311,6 +413,14 @@ def _bucket(days_left):
     return None
 
 
+def _remind(phone, name, plan, end_date, left, key):
+    if left == 0:
+        return notify.send("membership_last_day", phone, {"name": name.split()[0], "plan": plan,
+                                                          "renew_url": f"{config.PUBLIC_URL}/portal"}, dedupe_key=key)
+    return notify.send("membership_reminder", phone, {"name": name.split()[0], "plan": plan,
+                                                      "end_date": _nice(end_date), "when": _when(left)}, dedupe_key=key)
+
+
 def send_reminders():
     today = clock.today()
     horizon = (today + timedelta(days=max(config.REMINDER_DAYS))).isoformat()
@@ -328,10 +438,7 @@ def send_reminders():
         b = _bucket(left)
         if b is None:
             continue
-        r = notify.send("membership_reminder", m["phone"], {
-            "name": m["name"].split()[0], "plan": m["plan"],
-            "end_date": Date.fromisoformat(m["end_date"]).strftime("%d %b %Y"), "when": _when(left),
-        }, dedupe_key=f"mem:{m['id']}:{b}")
+        r = _remind(m["phone"], m["name"], m["plan"], m["end_date"], left, f"mem:{m['id']}:{b}")
         sent.append(("membership", m["name"], b, r))
     for m in db.all_(
         "SELECT m.id, m.user_id, m.end_date, u.name, u.phone FROM club_memberships m JOIN users u ON u.id=m.user_id "
@@ -344,10 +451,7 @@ def send_reminders():
         b = _bucket(left)
         if b is None:
             continue
-        r = notify.send("membership_reminder", m["phone"], {
-            "name": m["name"].split()[0], "plan": club.PLAN_NAME,
-            "end_date": Date.fromisoformat(m["end_date"]).strftime("%d %b %Y"), "when": _when(left),
-        }, dedupe_key=f"club:{m['id']}:{b}")
+        r = _remind(m["phone"], m["name"], club.PLAN_NAME, m["end_date"], left, f"club:{m['id']}:{b}")
         sent.append(("club", m["name"], b, r))
     for e in db.all_(
         "SELECT e.id, e.fee_paid_until, b.name AS batch, u.name, u.phone FROM academy_enrollments e "

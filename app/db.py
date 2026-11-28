@@ -43,7 +43,8 @@ CREATE TABLE IF NOT EXISTS plans (
     name          TEXT NOT NULL,
     sport         TEXT,                        -- NULL = all sports
     duration_days INTEGER NOT NULL,
-    price         INTEGER NOT NULL
+    price         INTEGER NOT NULL,
+    active        INTEGER NOT NULL DEFAULT 1   -- 0 = no longer sold (kept for old memberships)
 );
 
 CREATE TABLE IF NOT EXISTS memberships (
@@ -53,7 +54,8 @@ CREATE TABLE IF NOT EXISTS memberships (
     start_date TEXT NOT NULL,                  -- YYYY-MM-DD
     end_date   TEXT NOT NULL,                  -- last valid day, inclusive
     status     TEXT NOT NULL DEFAULT 'active', -- active | cancelled
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    price      INTEGER NOT NULL DEFAULT 0      -- total due for this membership (0 = carried over from before)
 );
 
 CREATE TABLE IF NOT EXISTS academy_batches (
@@ -217,8 +219,27 @@ CREATE TABLE IF NOT EXISTS event_enquiries (
     note       TEXT,                          -- staff's own note
     handled_by TEXT,
     updated_at TEXT,
-    source     TEXT                           -- marketing source of the visit (agency link, Instagram, …)
+    source     TEXT,                          -- marketing source of the visit (agency link, Instagram, …)
+    topic      TEXT                           -- Events & parties | Yoga classes | Arena hire | …
 );
+
+-- One invoice per membership / club / academy sale; payments against it (desk or online) settle it
+CREATE TABLE IF NOT EXISTS invoices (
+    id          INTEGER PRIMARY KEY,
+    number      TEXT NOT NULL UNIQUE,          -- NR-2026-0001
+    user_id     INTEGER NOT NULL REFERENCES users(id),
+    kind        TEXT NOT NULL,                 -- membership | club | academy
+    ref_id      INTEGER NOT NULL,              -- the membership / club membership / enrollment
+    description TEXT NOT NULL,
+    period_from TEXT,
+    period_to   TEXT,
+    amount      INTEGER NOT NULL,              -- total due, after any credit
+    discount    INTEGER NOT NULL DEFAULT 0,    -- referral credit taken off
+    created_at  TEXT NOT NULL,
+    created_by  TEXT,
+    secret      TEXT NOT NULL                  -- in the invoice link, so only the member can open it
+);
+CREATE INDEX IF NOT EXISTS ix_invoices_user ON invoices(user_id);
 
 -- Club membership (app/club.py): one row per purchase / renewal
 CREATE TABLE IF NOT EXISTS club_memberships (
@@ -229,7 +250,8 @@ CREATE TABLE IF NOT EXISTS club_memberships (
     months     INTEGER NOT NULL,
     status     TEXT NOT NULL DEFAULT 'active', -- active | cancelled
     created_at TEXT NOT NULL,
-    created_by TEXT                            -- staff name, or 'online'
+    created_by TEXT,                           -- staff name, or 'online'
+    price      INTEGER NOT NULL DEFAULT 0      -- total due (0 = carried over from before)
 );
 
 -- One 6-digit serial per included court hour, per sport, per club month, generated at purchase
@@ -269,7 +291,7 @@ def init(path=None):
     from . import seed
     c.execute("BEGIN")  # first-run setup in one transaction
     seed.seed(c)
-    seed.ensure_online_plan(c)
+    seed.ensure_plans(c)
     seed.ensure_reception(c)
     c.execute("COMMIT")
 
@@ -288,6 +310,10 @@ _ADDED = {
               ("must_change_pw", "INTEGER NOT NULL DEFAULT 0"), ("pw_failed", "INTEGER NOT NULL DEFAULT 0"),
               ("pw_locked_until", "TEXT")],
     "access_events": [("ext_id", "TEXT")],
+    "plans": [("active", "INTEGER NOT NULL DEFAULT 1")],
+    "memberships": [("price", "INTEGER NOT NULL DEFAULT 0")],
+    "club_memberships": [("price", "INTEGER NOT NULL DEFAULT 0")],
+    "event_enquiries": [("topic", "TEXT")],
 }
 
 

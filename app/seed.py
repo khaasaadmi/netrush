@@ -11,7 +11,7 @@ def seed(c):
     from .auth import hash_password
 
     c.executemany("INSERT INTO courts(id,sport,name) VALUES(?,?,?)", config.COURTS)
-    ensure_online_plan(c)  # the monthly membership (ONLINE_MEMBERSHIP_MONTHLY), sold at the desk and in the portal
+    ensure_plans(c)  # the sport memberships (config.SPORT_PLANS)
     now = clock.fmt(clock.now())
     c.execute(
         "INSERT INTO users(name,phone,is_admin,role,password_hash,created_at) VALUES(?,?,1,'admin',?,?)",
@@ -19,17 +19,22 @@ def seed(c):
     )
 
 
-ONLINE_PLAN = "Monthly Membership (online)"
+ONLINE_PLAN = "Monthly Membership (online)"   # the old all-courts plan: no longer sold, kept for history
 
 
-def ensure_online_plan(c):
-    """The plan sold in the member portal. Kept in step with ONLINE_MEMBERSHIP_MONTHLY."""
-    row = c.execute("SELECT id FROM plans WHERE name=?", (ONLINE_PLAN,)).fetchone()
-    if row:
-        c.execute("UPDATE plans SET price=? WHERE id=?", (config.ONLINE_MEMBERSHIP_MONTHLY, row[0]))
-    else:
-        c.execute("INSERT INTO plans(name,sport,duration_days,price) VALUES(?,NULL,30,?)",
-                  (ONLINE_PLAN, config.ONLINE_MEMBERSHIP_MONTHLY))
+def ensure_plans(c):
+    """The sport memberships on sale, with prices from the settings. Plans that aren't on the list any more
+    are kept (old memberships point at them) but marked inactive, so they're no longer sold or shown."""
+    names = []
+    for name, sport, price in config.SPORT_PLANS:
+        names.append(name)
+        row = c.execute("SELECT id FROM plans WHERE name=?", (name,)).fetchone()
+        if row:
+            c.execute("UPDATE plans SET price=?, sport=?, duration_days=30, active=1 WHERE id=?", (price, sport, row[0]))
+        else:
+            c.execute("INSERT INTO plans(name,sport,duration_days,price,active) VALUES(?,?,30,?,1)", (name, sport, price))
+    marks = ",".join("?" * len(names))
+    c.execute(f"UPDATE plans SET active=0 WHERE name NOT IN ({marks})", names)
 
 
 def ensure_reception(c):
@@ -45,4 +50,5 @@ def ensure_reception(c):
 
 def online_plan_id():
     from . import db
-    return db.one("SELECT id FROM plans WHERE name=?", ONLINE_PLAN)["id"]
+    r = db.one("SELECT id FROM plans WHERE name=?", ONLINE_PLAN)
+    return r and r["id"]

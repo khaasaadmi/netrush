@@ -6,7 +6,7 @@ For an arena with **2 badminton courts (₹1,000/h), 1 padel court (₹1,800/h) 
 |---|---|
 | **Visitors** | A landing page at `/` and live court availability at `/book`. |
 | **Guests** (no account) | Book with name + mobile. **Pay now** online, or **reserve and pay at the venue**: the slot is held 3 hours and must be confirmed in that time (pay online, or call to pay an advance). Verifying the mobile by OTP gives **15% off the first booking**. Cancel online with an automatic refund (100% ≥24h before, 50% ≥6h, none after). |
-| **Members** | Log in with member ID (`NR-0002`) or username + password. See membership status and days left, **renew online at ₹2,000/month** (joining is done at the reception), pay for and cancel bookings. **Referrals:** when a friend signs up with their code and takes a first membership, the member gets ₹300 off their next payment. |
+| **Members** | Log in with member ID (`NR-0002`) or username + password. See membership, club hours and renewal date, download invoices, **renew online** (joining is done at the reception), pay for and cancel bookings. **Referrals:** when a friend signs up with their code and takes a first membership, the member gets ₹300 off their next payment. |
 | **Academy players** | Batch, coach, schedule and fee status in the same portal. Fee reminders 7 days before and on the last day. |
 | **Receptionist** (`/admin`) | Today's bookings, reservations to confirm, phone and walk-in bookings, **payments by cash / UPI QR / card** (full or advance), other income, a **day book** with totals per method, members, academy fees, refunds to hand back. |
 | **Admin** (`/admin`) | Everything above, plus **analytics and revenue**, **traffic per agency / source**, **CSV downloads**, staff logins and a health page. |

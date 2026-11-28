@@ -22,7 +22,8 @@ os.environ.update({
     "PAYMENT_PROVIDER": "razorpay", "RAZORPAY_KEY_ID": "rzp_live_unittest", "RAZORPAY_KEY_SECRET": "unit-secret",
     "RAZORPAY_WEBHOOK_SECRET": "unit-webhook-secret",
     "SMS_PROVIDER": "twilio", "WHATSAPP_PROVIDER": "meta",
-    "SMS_ENABLED": "1",                  # most tests cover both channels; test_whatsapp_only switches SMS off
+    "SMS_ENABLED": "1",
+    "REMINDER_DAYS": "7,0",              # the core reminder tests were written for 7 days; test_launch covers 3,0                  # most tests cover both channels; test_whatsapp_only switches SMS off
 })
 
 from app import (access, analytics, auth, bookings, clock, config, db, health,  # noqa: E402
@@ -62,7 +63,7 @@ def load_people(c):
     They take user ids 2-5 (member IDs NR-0002 to NR-0005); the seeded receptionist moves aside."""
     from datetime import timedelta as td
     c.execute("UPDATE users SET id=90 WHERE role='reception'")
-    c.execute("UPDATE plans SET id=6")   # the one real plan; test plans take 1-5 as they always have
+    c.execute("UPDATE plans SET id=id+20")   # the real sport plans move to 21+; test plans take 1-5 as always
     c.executemany("INSERT INTO plans(id,name,sport,duration_days,price) VALUES(?,?,?,?,?)", [
         (1, "Badminton Monthly", "badminton", 30, 2500), (2, "Badminton Quarterly", "badminton", 90, 6500),
         (3, "Pickleball Monthly", "pickleball", 30, 3500), (4, "Padel Monthly", "padel", 30, 6000),
@@ -226,16 +227,15 @@ class MemberTests(Base):
     def test_reminders_7day_and_last_day_once(self):
         self.run_quiet(members.send_reminders)
         rem = self.sent("membership_reminder")
-        bodies = " | ".join(r["body"] for r in rem)
-        self.assertEqual(len(rem), 2)                                      # Aarav + Diya, one channel each
-        self.assertIn("ends in 7 days", bodies)
-        self.assertIn("ends today", bodies)
+        self.assertEqual(len(rem), 1)                                      # Aarav, plan ends in 7 days
+        self.assertIn("ends in 7 days", rem[0]["body"])
+        self.assertEqual([r["to_phone"] for r in self.sent("membership_last_day")], ["9000000002"])   # Diya, today
         self.assertEqual(len(self.sent("academy_fee_reminder")), 1)        # Ishaan, fee due in 7 days
         self.run_quiet(members.send_reminders)
-        self.assertEqual(len(self.sent("membership_reminder")), 2)         # no repeats
+        self.assertEqual(len(self.sent("membership_reminder")) + len(self.sent("membership_last_day")), 2)   # no repeats
         clock.set_now(T0 + timedelta(days=7))                              # Aarav's last day
         self.run_quiet(members.send_reminders)
-        self.assertEqual(len(self.sent("membership_reminder")), 3)
+        self.assertEqual(len(self.sent("membership_last_day")), 2)
 
     def test_renewed_member_gets_no_reminder(self):
         aarav = db.one("SELECT id FROM users WHERE phone='9000000001'")
@@ -246,7 +246,7 @@ class MemberTests(Base):
     def test_channel_preference(self):
         db.conn().execute("UPDATE users SET wa_opt=0 WHERE phone='9000000002'")
         self.run_quiet(members.send_reminders)
-        chans = [r["channel"] for r in self.sent("membership_reminder") if r["to_phone"] == "9000000002"]
+        chans = [r["channel"] for r in self.sent("membership_last_day") if r["to_phone"] == "9000000002"]
         self.assertEqual(chans, ["sms"])
 
 

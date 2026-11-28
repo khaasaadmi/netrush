@@ -101,14 +101,15 @@ class OnlineMembershipTests(Base):
     def test_buy_and_renew_online(self):
         kabir = db.one("SELECT id FROM users WHERE phone='9000000003'")  # current plan ends T0+25
         pay = self.run_quiet(members.order_membership, kabir["id"], 3)
-        self.assertEqual(pay["amount"], 3 * config.ONLINE_MEMBERSHIP_MONTHLY)
+        self.assertEqual(pay["amount"], 3 * 3500)                          # their own plan (Pickleball Monthly)
         p, _ = payments.capture(pay["payment_id"], rzp_proof(pay["payment_id"]))
         m = self.run_quiet(members.complete_membership, p)
         self.assertEqual(m["start_date"], "2026-10-24")                    # continues after current plan
         self.assertEqual(m["end_date"], "2027-01-21")                      # 90 days
         again = self.run_quiet(members.complete_membership, payments.get(p["id"]))
         self.assertEqual(again["id"], m["id"])                             # checkout + webhook → fulfilled once
-        self.assertEqual(len(self.sent("membership_confirmed")), 1)
+        self.assertEqual(len(self.sent("membership_renewed")) + len(self.sent("member_welcome")), 1)
+        self.assertEqual(db.one("SELECT COUNT(*) AS n FROM invoices WHERE kind='membership'")["n"], 1)
         with self.assertRaises(members.MemberError):
             members.order_membership(kabir["id"], 5)                       # not an offered duration
 
@@ -141,5 +142,6 @@ class ReportTests(Base):
         self.assertEqual(status["Automation (scheduler)"], "bad")          # never ticked in this test
 
     def test_prices(self):
-        self.assertEqual(config.PRICES_PER_HOUR, {"badminton": 1000, "padel": 1800, "pickleball": 500})
-        self.assertEqual(config.ONLINE_MEMBERSHIP_MONTHLY, 2000)
+        self.assertEqual(config.PRICES_PER_HOUR, {"badminton": 900, "padel": 1800, "pickleball": 500})
+        self.assertEqual([p[2] for p in config.SPORT_PLANS], [2000, 2500, 6000])
+        self.assertEqual(config.CLUB_PRICES, {1: 6000, 3: 16000, 6: 30000, 12: 50000})

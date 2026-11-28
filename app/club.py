@@ -95,37 +95,63 @@ def _check_months(months):
     return months
 
 
+def price_for(months):
+    """The club price for that length (1:6000, 3:16000, 6:30000, 12:50000), else the monthly price × months."""
+    return config.CLUB_PRICES.get(int(months)) or config.CLUB_PRICE_MONTHLY * int(months)
+
+
 def sell(user_id, months, staff, method="cash", amount=None):
-    """Sold or renewed at the desk. `amount` is what was actually received (defaults to the list price)."""
+    """Sold or renewed at the desk. `amount` is what was received now (defaults to the full price; less leaves a
+    balance to collect). Creates the invoice and sends the WhatsApp welcome / renewal message."""
     months = _check_months(months)
     u = db.one("SELECT id, name, phone FROM users WHERE id=? AND role IS NULL", user_id)
     if not u:
         raise ClubError("Person not found")
-    price = config.CLUB_PRICE_MONTHLY * months
+    price = price_for(months)
     amount = price if amount in (None, "") else int(amount)
-    if amount < 0:
-        raise ClubError("Amount received can't be negative")
+    if amount < 0 or (price and amount > price):
+        raise ClubError(f"Amount received should be between 0 and {price}")
     if not amount and not price:
-        raise ClubError("Enter the amount received (no club price is set yet: CLUB_PRICE_MONTHLY)")
+        raise ClubError("Enter the amount received (no club price is set: CLUB_PRICES)")
+    total = price or amount
     with db.tx() as c:
         cid = _create(c, user_id, months, staff)
+        c.execute("UPDATE club_memberships SET price=? WHERE id=?", (total, cid))
     if amount:
         payments.record_desk("club", cid, amount, u["phone"], user_id, staff, {"months": months}, method=method)
-    _welcome(cid)
-    return get(cid)
+    return {**get(cid), **_paperwork(cid, staff)}
+
+
+def import_existing(user_id, valid_until, months_left=1, staff=None):
+    """Launch day: a club member who paid before the new system. Their club months are laid out so the current
+    one ends on the date the desk enters (and `months_left` months in all, counting the current one). Nothing is
+    charged. Each month gets its full set of serials."""
+    try:
+        until = Date.fromisoformat(valid_until)
+    except (TypeError, ValueError):
+        raise ClubError("Enter the date their current club month ends")
+    if until < clock.today():
+        raise ClubError("That date has passed. Sell them a new club membership instead.")
+    months = _check_months(months_left)
+    start = add_months(until + timedelta(days=1), -1)   # the current club month started a month before it ends
+    with db.tx() as c:
+        cid = _create(c, user_id, months, staff or "import", start=start)
+    from .members import onboard
+    m = get(cid)
+    return {**m, "temp_password": onboard(user_id, PLAN_NAME, m["end_date"])}
 
 
 def order(user_id, months):
-    """Portal: renew online (only for existing club members, and only once a price is set)."""
+    """Portal: renew online (only for existing club members)."""
     months = _check_months(months)
     if months not in config.CLUB_MONTH_OPTIONS:
         raise ClubError("Pick one of the offered durations")
     if not db.one("SELECT 1 AS x FROM club_memberships WHERE user_id=?", user_id):
         raise ClubError("Club memberships are set up at the reception. Online payment is for renewals.")
-    if not config.CLUB_PRICE_MONTHLY or not config.ONLINE_PAY:
+    if not price_for(months) or not config.ONLINE_PAY:
         raise ClubError(f"Online renewal isn't available yet. Please renew at the reception or call {config.ARENA_PHONE}.")
     u = db.one("SELECT phone FROM users WHERE id=?", user_id)
-    return payments.create_order("club", config.CLUB_PRICE_MONTHLY * months, f"CLUB-{user_id}", u["phone"], user_id,
+    return payments.create_order("club", price_for(months), f"CLUB-{user_id}", u["phone"], user_id,
                                  meta={"months": months})
 
 
@@ -136,22 +162,21 @@ def complete_online(p):
         if c.execute("SELECT ref_id FROM payments WHERE id=?", (p["id"],)).fetchone()["ref_id"]:
             return None  # already done
         cid = _create(c, p["user_id"], months, "online")
+        c.execute("UPDATE club_memberships SET price=? WHERE id=?", (p["amount"], cid))
         c.execute("UPDATE payments SET ref_id=? WHERE id=?", (cid, p["id"]))
-    _welcome(cid)
+    _paperwork(cid, "online")
     return get(cid)
 
 
-def _welcome(cid):
+def _paperwork(cid, staff):
+    """Invoice + WhatsApp (welcome with login for a new member, renewal note otherwise)."""
+    from . import invoices
+    from .members import onboard
     m = get(cid)
-    u = db.one("SELECT name, phone FROM users WHERE id=?", m["user_id"])
-    h = config.CLUB_HOURS
-    notify.send("membership_confirmed", u["phone"], {
-        "name": u["name"].split()[0], "plan": PLAN_NAME,
-        "end_date": Date.fromisoformat(m["end_date"]).strftime("%d %b %Y"),
-        "access": (f"Every month: {h['badminton']}h badminton, {h['pickleball']}h pickleball, {h['padel']}h padel. "
-                   f"Book in your member portal ({config.PUBLIC_URL}/portal); each booking's entry code is sent "
-                   f"{config.DOOR_CODE_LEAD_MIN} minutes before."),
-    }, dedupe_key=f"clubok:{cid}")
+    inv = invoices.create("club", cid, m["user_id"], f"{PLAN_NAME}, {m['months']} month{'s' if m['months'] > 1 else ''}",
+                          m["price"], m["start_date"], m["end_date"], 0, staff)
+    return {"temp_password": onboard(m["user_id"], PLAN_NAME, m["end_date"], inv["url"]), "invoice": inv["number"],
+            "balance": inv["balance"]}
 
 
 def get(cid):
@@ -270,6 +295,7 @@ def usage(user_id, with_serials=False):
            "days_left": (Date.fromisoformat(until) - clock.today()).days if until else None,
            "memberships": ms, "months": months, "current": current, "bookings": bookings,
            "hours_per_month": hours_per_month(), "price_monthly": config.CLUB_PRICE_MONTHLY,
+           "prices": {str(n): price_for(n) for n in config.CLUB_MONTH_OPTIONS},
            "renew_online": bool(config.CLUB_PRICE_MONTHLY and config.ONLINE_PAY),
            "month_options": config.CLUB_MONTH_OPTIONS, "return_hours": config.CLUB_RETURN_HOURS,
            "renews_from": _next_start(user_id).isoformat()}

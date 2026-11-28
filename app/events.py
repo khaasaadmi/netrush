@@ -33,7 +33,7 @@ def _allowed(ip):
         return True
 
 
-def submit(name, phone, people, message=None, ip=None, source=None, trap=None):
+def submit(name, phone, people, message=None, ip=None, source=None, trap=None, topic=None):
     """Store an enquiry. Returns its id (or None for an obvious bot)."""
     from .auth import AuthError, normalize_phone
     if trap:   # a hidden field people never see; bots fill it in. Pretend it worked.
@@ -63,11 +63,14 @@ def submit(name, phone, people, message=None, ip=None, source=None, trap=None):
     if not _allowed(ip):
         raise EventError("We've received several enquiries from here already. Please call us instead.")
     eid = db.conn().execute(
-        "INSERT INTO event_enquiries(created_at,name,phone,people,message,status,source) VALUES(?,?,?,?,?,'new',?)",
-        (clock.fmt(now), name, phone, people, message, (source or "")[:60] or None)).lastrowid
+        "INSERT INTO event_enquiries(created_at,name,phone,people,message,status,source,topic) "
+        "VALUES(?,?,?,?,?,'new',?,?)",
+        (clock.fmt(now), name, phone, people, message, (source or "")[:60] or None,
+         topic if topic in config.ENQUIRY_ONLY else "Events & parties")).lastrowid
     if config.EVENT_NOTIFY_PHONE:
         notify.send("event_enquiry", config.EVENT_NOTIFY_PHONE, {
-            "name": name, "phone": phone, "people": people, "message": (message or "-")[:200]},
+            "name": name, "phone": phone, "people": people,
+            "message": f"[{topic if topic in config.ENQUIRY_ONLY else 'Events & parties'}] {message or '-'}"[:200]},
             dedupe_key=f"event:{eid}", booking_channel=config.EVENT_NOTIFY_CHANNEL)
     return eid
 

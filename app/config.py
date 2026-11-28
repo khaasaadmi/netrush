@@ -88,12 +88,16 @@ DOOR_CODE_GRACE_MIN = env_int("DOOR_CODE_GRACE_MIN", 0)  # extra minutes after s
 DOOR_CODE_DIGITS = env_int("DOOR_CODE_DIGITS", 6)
 
 # Membership / academy-fee reminders: days-before-expiry that trigger a message.
-REMINDER_DAYS = [int(x) for x in env("REMINDER_DAYS", "7,0").split(",")]
+REMINDER_DAYS = [int(x) for x in env("REMINDER_DAYS", "3,0").split(",")]   # 3 days before + the last day
 REMINDER_HOUR = env_int("REMINDER_HOUR", 10)  # local hour the daily reminder run happens
 
 # Providers
 # SMS is frozen: every code and message goes by WhatsApp. SMS in India needs DLT registration; to bring it
 # back later, register on DLT, fill in the MSG91 settings and set SMS_ENABLED=1 (see the appendix of DEPLOY.md).
+# Staff (admin, reception) log in with phone + password + a code sent to that phone on WhatsApp, so a leaked
+# password alone can't be used to hand out memberships. Skipped automatically while WhatsApp isn't connected.
+STAFF_LOGIN_CODE = env("STAFF_LOGIN_CODE", "1") == "1"
+STAFF_SESSION_HOURS = env_int("STAFF_SESSION_HOURS", 16)   # one shift; then log in again
 SMS_ENABLED = env("SMS_ENABLED", "0") == "1"
 SMS_PROVIDER = env("SMS_PROVIDER", "console")            # console | twilio | msg91 | 2factor (OTP only)
 TWOFACTOR_API_KEY = env("TWOFACTOR_API_KEY")
@@ -216,11 +220,29 @@ COURTS = [
 ]
 # Price per court per hour, in rupees (a slot of SLOT_MIN minutes is charged pro rata).
 PRICES_PER_HOUR = {
-    "badminton": env_int("PRICE_BADMINTON", 1000),
+    "badminton": env_int("PRICE_BADMINTON", 900),
     "padel": env_int("PRICE_PADEL", 1800),
     "pickleball": env_int("PRICE_PICKLEBALL", 500),
 }
 PRICES = {sport: p * SLOT_MIN // 60 for sport, p in PRICES_PER_HOUR.items()}
+PLAYERS_PER_COURT = env_int("PLAYERS_PER_COURT", 6)   # the price is per court; up to this many play on it
+
+# Sport memberships (monthly, sold at the desk, renewable online). Kept in step with the plans table on start.
+SPORT_PLANS = [
+    ("Badminton Membership", "badminton", env_int("PLAN_BADMINTON_MONTHLY", 2000)),
+    ("Pickleball Membership", "pickleball", env_int("PLAN_PICKLEBALL_MONTHLY", 2500)),
+    ("Padel Membership", "padel", env_int("PLAN_PADEL_MONTHLY", 6000)),
+]
+MEMBERSHIP_MONTH_OPTIONS = [int(x) for x in env("MEMBERSHIP_MONTHS", "1,3,6").split(",")]
+# Paid trial at the venue: 0 = fee not announced yet ("ask at the reception")
+TRIAL_FEE = env_int("TRIAL_FEE", 0)
+# Asked about by phone or the enquiry form, never booked online
+ENQUIRY_ONLY = [x.strip() for x in env("ENQUIRY_ONLY", "NetRush Club,Membership & paid trial,Yoga classes,Arena hire,Events & parties,Academy").split(",") if x.strip()]
+
+# Invoices (membership, club, academy): the seller's details printed on each
+INVOICE_NAME = env("INVOICE_NAME", FACILITY_NAME)
+INVOICE_GSTIN = env("INVOICE_GSTIN")          # leave empty if not GST-registered
+INVOICE_PREFIX = env("INVOICE_PREFIX", "NR")
 
 # Membership bought online in the member portal: all courts, fingerprint entry.
 ONLINE_MEMBERSHIP_MONTHLY = env_int("ONLINE_MEMBERSHIP_MONTHLY", 2000)
@@ -233,8 +255,11 @@ CLUB_HOURS = {
     "pickleball": env_int("CLUB_HOURS_PICKLEBALL", 20),
     "padel": env_int("CLUB_HOURS_PADEL", 7),
 }
-CLUB_PRICE_MONTHLY = env_int("CLUB_PRICE_MONTHLY", 0)       # 0 = not set: staff type the amount at the desk
-CLUB_MONTH_OPTIONS = [int(x) for x in env("CLUB_MONTHS", "1,3,6,12").split(",")]
+# Club prices for each length: months:price. 1:6000,3:16000,6:30000,12:50000
+CLUB_PRICES = {int(m): int(p) for m, p in (x.split(":") for x in
+               env("CLUB_PRICES", "1:6000,3:16000,6:30000,12:50000").split(",") if ":" in x)}
+CLUB_PRICE_MONTHLY = CLUB_PRICES.get(1, 0)
+CLUB_MONTH_OPTIONS = sorted(CLUB_PRICES) or [1, 3, 6, 12]
 CLUB_RETURN_HOURS = env_int("CLUB_RETURN_HOURS", 6)         # cancel this far ahead and the hours come back
 # Face entry for club members too? Off: they enter with their booking's serial, which is what keeps each
 # sport's hours honest. Turn on only if the club wants walk-in access on top.

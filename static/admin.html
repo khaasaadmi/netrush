@@ -24,9 +24,11 @@
   <div class="card" style="width:min(420px,100%);padding:30px">
     <a class="logo" href="/"><i></i><span>NetRush</span><small>staff</small></a>
     <h1 style="margin-top:22px">Staff login</h1>
-    <p class="small muted">For the admin and reception team.</p>
-    <div class="field"><label for="a-phone">Phone</label><input id="a-phone" inputmode="tel" autocomplete="username"></div>
+    <p class="small muted">For the admin and reception team. Log in with your own mobile number.</p>
+    <div class="field"><label for="a-phone">Mobile number</label><input id="a-phone" inputmode="tel" autocomplete="username"></div>
     <div class="field"><label for="a-pw">Password</label><input id="a-pw" type="password" autocomplete="current-password"></div>
+    <div class="field hidden" id="a-code-f"><label for="a-code">Code sent to your WhatsApp</label>
+      <input id="a-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="letter-spacing:.3em;font-weight:800"></div>
     <button id="a-go" class="block" style="margin-top:18px">Log in</button>
   </div>
 </section>
@@ -150,9 +152,10 @@
           <p class="small muted">A renewal starts the day after the current club membership ends. Every club month gets its own serial
             numbers (one per hour, per sport); unused ones expire at the end of that month.</p>
           <div class="grid3" style="gap:12px;align-items:end">
-            <div><label>Mobile or member ID</label><input id="cs-who" placeholder="98xxxxxxxx or NR-0012"></div>
+            <div><label>WhatsApp number or member ID</label><input id="cs-who" placeholder="98xxxxxxxx or NR-0012"></div>
             <div><label>Months</label><select id="cs-months"></select></div>
-            <div><label>Amount received (₹)</label><input id="cs-amount" inputmode="numeric"></div></div>
+            <div><label>Amount received now (₹)</label><input id="cs-amount" inputmode="numeric"></div></div>
+          <p class="tiny faint" style="margin:6px 0 0">Less than the price = a part payment; the balance shows in People to collect later.</p>
           <div style="margin-top:10px"><label>Paid by</label><div class="methods" id="cs-method"></div></div>
           <p class="tiny faint" style="margin:6px 0 0">New person? Add them in People first, then create their login there.</p>
           <button id="cs-go" style="margin-top:12px">Save club membership</button></div>
@@ -232,7 +235,7 @@
 
     <!-- EVENTS -->
     <section data-panel="events" class="stack hidden">
-      <div class="page-head"><div><div class="eyebrow">From the website</div><h1 style="margin-top:4px">Event enquiries</h1></div>
+      <div class="page-head"><div><div class="eyebrow">From the website</div><h1 style="margin-top:4px">Enquiries</h1></div>
         <span class="spacer"></span>
         <div class="segmented" id="ev-filter"><button data-s="new" aria-pressed="true">New</button><button data-s="contacted" aria-pressed="false">Contacted</button>
           <button data-s="booked" aria-pressed="false">Booked</button><button data-s="closed" aria-pressed="false">Closed</button><button data-s="" aria-pressed="false">All</button></div></div>
@@ -252,17 +255,32 @@
   <div class="eyebrow">Login for</div><h2 id="cred-name" style="margin-top:4px"></h2>
   <dl class="kv" style="margin:14px 0"><dt>Member ID</dt><dd id="cred-id"></dd>
     <dt>Temporary password</dt><dd><code class="big" id="cred-pw"></code></dd></dl>
-  <p class="small muted">Give these to the member now. This password is shown only once. At their first sign-in on
-    the website they must choose their own password, and can pick a username.</p>
+  <p class="small muted">These were also sent to the member on WhatsApp, with the login link and their invoice. The
+    password is shown only once. At their first sign-in they must choose their own password, and can pick a username.</p>
   <div class="row" style="margin-top:14px"><button class="ghost" id="cred-copy">Copy</button><span class="spacer"></span>
     <button id="cred-close">Done</button></div>
 </div></div>
 
 <!-- "how was it paid" dialog -->
+<div class="sheet-bg hidden" id="existing"><div class="sheet" role="dialog" aria-modal="true" style="width:min(460px,100%)">
+  <div class="eyebrow">Already a member</div><h2 id="ex-name" style="margin-top:4px"></h2>
+  <p class="small muted">For members who paid before the new system. Nothing is charged: enter their plan and the date
+    it's due for renewal. They get their member ID and a password on WhatsApp.</p>
+  <div class="field"><label for="ex-plan">Plan</label><select id="ex-plan"></select></div>
+  <div class="field"><label for="ex-until">Renewal date (last day of their current plan)</label><input type="date" id="ex-until"></div>
+  <div class="field hidden" id="ex-months-f"><label for="ex-months">Club months paid for, counting the current one</label>
+    <select id="ex-months"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+      <option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+  <div class="row" style="margin-top:18px"><button class="ghost" id="ex-cancel">Cancel</button><span class="spacer"></span>
+    <button class="lime" id="ex-save">Save and send login</button></div>
+</div></div>
+
 <div class="sheet-bg hidden" id="ask"><div class="sheet" role="dialog" aria-modal="true" style="width:min(440px,100%)">
   <h2 id="ask-title">Payment received</h2><p class="small muted" id="ask-sub"></p>
+  <div class="field hidden" id="ask-months-f"><label for="ask-months">Months</label><select id="ask-months"></select></div>
   <label>Paid by</label><div class="methods" id="ask-method"></div>
-  <div class="field" id="ask-amount-f"><label>Amount received (₹)</label><input id="ask-amount" inputmode="numeric"></div>
+  <div class="field" id="ask-amount-f"><label>Amount received now (₹)</label><input id="ask-amount" inputmode="numeric">
+    <p class="tiny faint" id="ask-due" style="margin:6px 0 0"></p></div>
   <div class="row" style="margin-top:18px"><button class="ghost" id="ask-no">Cancel</button><span class="spacer"></span><button class="lime" id="ask-yes">Save</button></div>
 </div></div>
 
@@ -284,15 +302,34 @@ function methodPicker(id) {
 ["w-method", "po-method", "ask-method", "cs-method"].forEach(methodPicker);
 
 // Ask how a payment was made (and optionally how much). Resolves {method, amount} or null.
-function askPay(title, sub, amount, editable) {
+// opts.months: [1, 3, 6] and opts.priceFor(m) → the total for m months (the amount follows the choice).
+// A smaller amount than the total is a part payment: the rest shows as a balance to collect later.
+function askPay(title, sub, amount, editable, opts) {
   return new Promise(done => {
     $("#ask-title").textContent = title; $("#ask-sub").textContent = sub || "";
     $("#ask-amount").value = amount ?? ""; $("#ask-amount-f").classList.toggle("hidden", !editable);
+    const mo = opts && opts.months;
+    $("#ask-months-f").classList.toggle("hidden", !mo);
+    const showDue = () => { const t = opts && opts.priceFor ? opts.priceFor(+$("#ask-months").value || 1) : amount;
+      $("#ask-due").textContent = t ? `Total ${rupees(t)}. Enter less for a part payment; the rest stays as a balance.` : ""; return t; };
+    if (mo) {
+      $("#ask-months").innerHTML = mo.map(m => `<option value="${m}">${m} month${m > 1 ? "s" : ""} · ${rupees(opts.priceFor(m))}</option>`).join("");
+      $("#ask-months").onchange = () => { $("#ask-amount").value = showDue(); };
+    }
+    showDue();
     methodPicker("ask-method"); $("#ask").classList.remove("hidden");
     const close = v => { $("#ask").classList.add("hidden"); done(v); };
     $("#ask-no").onclick = () => close(null);
-    $("#ask-yes").onclick = () => close({ method: A.methods["ask-method"], amount: editable ? +$("#ask-amount").value : amount });
+    $("#ask-yes").onclick = () => close({ method: A.methods["ask-method"], amount: editable ? +$("#ask-amount").value : amount,
+      months: +$("#ask-months").value || 1 });
   });
+}
+
+// After a sale or import: the member's login, shown once (it also went to them on WhatsApp).
+function showLogin(name, memberId, pw) {
+  if (!pw) return;
+  $("#cred-name").textContent = name; $("#cred-id").textContent = memberId; $("#cred-pw").textContent = pw;
+  $("#cred").classList.remove("hidden");
 }
 
 async function boot() {
@@ -321,9 +358,19 @@ async function boot() {
 }
 
 $("#a-go").onclick = async () => {
-  try { await api("/api/auth/admin", { phone: $("#a-phone").value, password: $("#a-pw").value }); boot(); }
-  catch (e) { toast(e.message, true); }
+  $("#a-go").disabled = true;
+  try {
+    const r = await api("/api/auth/admin", { phone: $("#a-phone").value, password: $("#a-pw").value, code: $("#a-code").value });
+    if (r.need_code) {
+      $("#a-code-f").classList.remove("hidden"); $("#a-code").focus(); $("#a-go").textContent = "Verify and log in";
+      toast("We sent a 6-digit code to your WhatsApp");
+      return;
+    }
+    boot();
+  } catch (e) { toast(e.message, true); }
+  finally { $("#a-go").disabled = false; }
 };
+$("#a-code").addEventListener("keydown", e => e.key === "Enter" && $("#a-go").click());
 $("#a-pw").addEventListener("keydown", e => e.key === "Enter" && $("#a-go").click());
 $("#logout").onclick = async e => { e.preventDefault(); await api("/api/auth/logout", {}); location.reload(); };
 
@@ -445,10 +492,35 @@ $("#k-go").onclick = async () => {
   catch (e) { toast(e.message, true); }
 };
 async function payFee(id) {
-  const p = await askPay("Academy fee: 1 month", "How was it paid?", null, false); if (!p) return;
-  try { const r = await api("/api/admin/academy-fee", { enrollment_id: +id, months: 1, method: p.method }); toast("Fees paid until " + niceDate(r.fee_paid_until)); refresh(); if (!$("[data-panel=people]").classList.contains("hidden")) loadPeople(); }
+  const enr = A.people.flatMap(p => p.academy).find(a => a.id === +id), fee = enr ? enr.monthly_fee : 0;
+  const p = await askPay("Academy fees", enr ? enr.batch : "", fee, true, { months: [1, 3, 6], priceFor: m => fee * m }); if (!p) return;
+  try { const r = await api("/api/admin/academy-fee", { enrollment_id: +id, months: p.months, method: p.method, received: p.amount });
+    toast("Fees paid until " + niceDate(r.fee_paid_until) + ". Invoice sent on WhatsApp."); refresh(); if (!$("[data-panel=people]").classList.contains("hidden")) loadPeople(); }
   catch (e) { toast(e.message, true); }
 }
+
+// ---------------- launch: people who were already members before the new system
+function openExisting(p) {
+  $("#ex-name").textContent = `${p.name} · ${p.member_id}`;
+  $("#ex-plan").innerHTML = A.cat.plans.map(pl => `<option value="${pl.id}">${esc(pl.name)}</option>`).join("") +
+    `<option value="club">NetRush Club</option>`;
+  $("#ex-until").value = ""; $("#ex-until").min = A.cfg.today;
+  const sync = () => $("#ex-months-f").classList.toggle("hidden", $("#ex-plan").value !== "club");
+  $("#ex-plan").onchange = sync; sync();
+  $("#existing").classList.remove("hidden");
+  $("#ex-save").onclick = async () => {
+    const club = $("#ex-plan").value === "club";
+    try {
+      const r = await api(`/api/admin/people/${p.id}/import`, club ? { kind: "club", until: $("#ex-until").value, months: +$("#ex-months").value }
+        : { kind: "plan", plan_id: +$("#ex-plan").value, until: $("#ex-until").value });
+      const m = r.club || r.membership;
+      $("#existing").classList.add("hidden");
+      toast(`Saved. Their plan runs to ${niceDate(m.end_date)}; login sent on WhatsApp.`);
+      showLogin(p.name, p.member_id, m.temp_password); loadPeople();
+    } catch (e) { toast(e.message, true); }
+  };
+}
+$("#ex-cancel").onclick = () => $("#existing").classList.add("hidden");
 
 // ---------------- event enquiries
 let EV_STATUS = "new";
@@ -468,6 +540,7 @@ async function loadEvents() {
     const wa = `https://wa.me/91${e.phone}?text=${encodeURIComponent(`Hi ${e.name.split(" ")[0]}, thank you for your event enquiry at ${A.cfg.facility}. When would be a good time to talk?`)}`;
     return `<div class="card"><div class="row" style="align-items:flex-start">
         <div style="min-width:0;flex:1"><div class="row" style="gap:8px"><h3 style="margin:0">${esc(e.name)}</h3>
+          <span class="pill lime">${esc(e.topic || "Events & parties")}</span>
           <span class="pill ${EV_PILL[e.status]}">${esc(e.status)}</span></div>
           <div class="small muted" style="margin-top:4px"><b>${e.people}</b> people · ${e.phone} · ${niceDate(e.created_at)} ${hhmm(e.created_at)}${e.source ? " · via " + esc(e.source) : ""}</div>
           ${e.message ? `<p style="margin:10px 0 0">${esc(e.message)}</p>` : `<p class="small faint" style="margin:10px 0 0">No message.</p>`}</div>
@@ -521,39 +594,60 @@ async function loadPeople() {
   const planOpts = A.cat.plans.map(p => `<option value="${p.id}" data-price="${p.price}">${esc(p.name)} · ${rupees(p.price)}</option>`).join("");
   const batchOpts = A.cat.batches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
   const statePill = (st, text) => `<span class="pill ${st === "active" ? "ok" : st === "expired" ? "bad" : st === "upcoming" ? "plain" : "warn"}">${text}</span>`;
-  $("#p-table").innerHTML = `<thead><tr><th>Person</th><th>Membership</th><th>Academy</th><th>Login</th><th>Referrals</th><th>Actions</th></tr></thead><tbody>` +
+  $("#p-table").innerHTML = `<thead><tr><th>Person</th><th>Membership</th><th>Academy</th><th>Payments</th><th>Login</th><th>Actions</th></tr></thead><tbody>` +
     (A.people.length ? A.people.map(p => {
       const m = p.memberships[0];
-      const mem = m ? `<div class="small"><b>${esc(m.plan)}</b></div>${statePill(m.state, m.state === "active" ? "to " + niceDate(m.end_date) : m.days_left === 0 ? "ends today" : m.state === "expired" ? "expired " + niceDate(m.end_date) : m.state === "upcoming" ? "from " + niceDate(m.start_date) : m.days_left + " days left")}` : `<span class="pill plain">guest</span>`;
+      const mem = m ? `<div class="small"><b>${esc(m.plan)}</b></div>${statePill(m.state, m.state === "active" ? "to " + niceDate(m.end_date) : m.days_left === 0 ? "ends today" : m.state === "expired" ? "expired " + niceDate(m.end_date) : m.state === "upcoming" ? "from " + niceDate(m.start_date) : m.days_left + " days left")}` : p.club_until ? "" : `<span class="pill plain">guest</span>`;
       const ac = p.academy.map(a => `<div class="small"><b>${esc(a.batch)}</b></div><div class="row" style="gap:6px">${statePill(a.fee_state, "fees to " + niceDate(a.fee_paid_until))}
         <button class="sm ghost" data-fee="${a.id}">+1 mo</button></div>`).join("") || `<span class="faint">—</span>`;
-      const ref = [p.referrals ? `${p.referrals} invited` : "", p.credit ? `<b>${rupees(p.credit)} credit</b>` : "", p.referred_by ? `by ${esc(p.referred_by)}` : ""].filter(Boolean).join("<br>") || `<span class="faint">—</span>`;
+      const ref = [p.referrals ? `${p.referrals} invited` : "", p.credit ? `<b>${rupees(p.credit)} credit</b>` : "", p.referred_by ? `by ${esc(p.referred_by)}` : ""].filter(Boolean).join("<br>");
+      const club = p.club_until ? `<div class="small" style="margin-top:6px"><b>Club</b> <span class="pill lime">to ${niceDate(p.club_until)}</span></div>` : "";
+      const dues = p.dues.map(d => `<div class="small" style="margin-bottom:4px"><span class="pill warn">${rupees(d.balance)} due</span>
+          <button class="sm" data-collect="${d.kind}|${d.ref_id}|${d.balance}|${esc(d.description)}">Collect</button></div>`).join("");
+      const invs = p.invoices.length ? `<a class="small" href="${p.invoices[0].url}" target="_blank" rel="noopener">Latest invoice ↗</a>` : "";
+      const pay = (dues + invs + (ref ? `<div class="tiny faint" style="margin-top:4px">${ref}</div>` : "")) || `<span class="faint">—</span>`;
       return `<tr><td class="who"><b>${esc(p.name)}</b><span><code>${p.member_id}</code> · ${p.phone}${p.guardian_name ? " · guardian " + esc(p.guardian_name) : ""}</span></td>
-        <td>${mem}</td><td>${ac}</td>
+        <td>${mem}${club}</td><td>${ac}</td><td class="small">${pay}</td>
         <td>${p.has_login ? `${p.must_change_pw ? `<span class="pill warn">temporary</span>` : `<span class="pill ok">set</span>`}
             ${p.username ? `<div class="tiny faint">${esc(p.username)}</div>` : ""}<div><button class="sm ghost" data-login="${p.id}" style="margin-top:4px">Reset password</button></div>`
           : `<button class="sm" data-login="${p.id}">Create login</button>`}</td>
-        <td class="small">${ref}</td>
         <td><div class="row" style="gap:6px;flex-wrap:nowrap">
           <select data-plan="${p.id}" data-credit="${p.credit}" style="width:auto;padding:7px 10px;font-size:.82rem"><option value="">Sell / renew plan…</option>${planOpts}</select>
           <select data-batch="${p.id}" style="width:auto;padding:7px 10px;font-size:.82rem"><option value="">Enroll…</option>${batchOpts}</select>
+          <button class="sm ghost" data-existing="${p.id}" title="Already a member before the new system">Existing member</button>
           <button class="sm ghost" data-edit="${p.id}">Edit</button></div></td></tr>`;
     }).join("") : `<tr><td colspan="6"><div class="empty">No one matches.</div></td></tr>`) + "</tbody>";
   $$("[data-plan]").forEach(s => s.onchange = async () => {
     if (!s.value) return;
-    const price = +s.selectedOptions[0].dataset.price, credit = Math.min(+s.dataset.credit, price);
-    const p = await askPay("Sell membership", `${s.selectedOptions[0].textContent}${credit ? ` · referral credit −${rupees(credit)} · collect ${rupees(price - credit)}` : ""}`, null, false);
+    const person = A.people.find(x => x.id === +s.dataset.plan);
+    const price = +s.selectedOptions[0].dataset.price, credit = +s.dataset.credit;
+    const due = m => Math.max(0, price * m - credit);
+    const p = await askPay("Sell membership", `${person.name} · ${s.selectedOptions[0].textContent}${credit ? ` · referral credit −${rupees(credit)}` : ""}`,
+      due(1), true, { months: A.cfg.membership_months, priceFor: due });
     if (!p) { s.value = ""; return; }
-    try { const r = await api("/api/admin/memberships", { user_id: +s.dataset.plan, plan_id: +s.value, months: 1, method: p.method });
-      toast(`${rupees(r.membership.paid)} recorded. Plan runs to ${niceDate(r.membership.end_date)}.`); loadPeople(); refresh(); }
+    try { const r = await api("/api/admin/memberships", { user_id: person.id, plan_id: +s.value, months: p.months, method: p.method, received: p.amount });
+      toast(`${rupees(r.membership.paid)} recorded${r.membership.balance ? `, ${rupees(r.membership.balance)} still due` : ""}. Plan runs to ${niceDate(r.membership.end_date)}. Invoice ${r.membership.invoice} sent on WhatsApp.`);
+      showLogin(person.name, person.member_id, r.membership.temp_password); loadPeople(); refresh(); }
     catch (e) { toast(e.message, true); s.value = ""; }
   });
   $$("[data-batch]").forEach(s => s.onchange = async () => {
     if (!s.value) return;
-    const p = await askPay("Enroll in academy", "First month's fee. How was it paid?", null, false); if (!p) { s.value = ""; return; }
-    try { await api("/api/admin/enroll", { user_id: +s.dataset.batch, batch_id: +s.value, months: 1, method: p.method }); toast("Enrolled, first month recorded"); loadPeople(); }
+    const person = A.people.find(x => x.id === +s.dataset.batch), b = A.cat.batches.find(x => x.id === +s.value);
+    const p = await askPay("Enroll in academy", `${person.name} · ${b.name}`, b.monthly_fee, true,
+      { months: [1, 3, 6], priceFor: m => b.monthly_fee * m }); if (!p) { s.value = ""; return; }
+    try { const r = await api("/api/admin/enroll", { user_id: person.id, batch_id: b.id, months: p.months, method: p.method, received: p.amount });
+      toast(`Enrolled${r.enrollment.balance ? `, ${rupees(r.enrollment.balance)} still due` : ""}. Invoice sent on WhatsApp.`);
+      showLogin(person.name, person.member_id, r.enrollment.temp_password); loadPeople(); }
     catch (e) { toast(e.message, true); }
   });
+  $$("[data-collect]").forEach(b => b.onclick = async () => {
+    const [kind, ref, bal, what] = b.dataset.collect.split("|");
+    const p = await askPay("Collect balance", what, +bal, true); if (!p) return;
+    try { const r = await api("/api/admin/collect", { kind, ref_id: +ref, amount: p.amount, method: p.method });
+      toast(r.invoice.balance ? `Recorded. ${rupees(r.invoice.balance)} still due.` : "Paid in full. Receipt sent on WhatsApp."); loadPeople(); refresh(); }
+    catch (e) { toast(e.message, true); }
+  });
+  $$("[data-existing]").forEach(b => b.onclick = () => openExisting(A.people.find(x => x.id === +b.dataset.existing)));
   $$("#p-table [data-fee]").forEach(b => b.onclick = () => payFee(b.dataset.fee));
   $$("[data-edit]").forEach(b => b.onclick = () => openForm(A.people.find(p => p.id === +b.dataset.edit)));
   $$("[data-login]").forEach(b => b.onclick = () => issueLogin(A.people.find(p => p.id === +b.dataset.login)));
@@ -567,8 +661,8 @@ async function loadClub() {
   const h = r.hours_per_month;
   $("#cl-sub").textContent = `Each club month: ${h.badminton} h badminton · ${h.pickleball} h pickleball · ${h.padel} h padel` +
     (r.price_monthly ? ` · ${rupees(r.price_monthly)}/month` : " · no list price set yet, so type the amount received");
-  $("#cs-months").innerHTML = [1, 2, 3, 6, 12].map(n => `<option value="${n}">${n} month${n > 1 ? "s" : ""}</option>`).join("");
-  const setAmt = () => { if (r.price_monthly) $("#cs-amount").value = r.price_monthly * +$("#cs-months").value; };
+  $("#cs-months").innerHTML = r.month_options.map(n => `<option value="${n}">${n} month${n > 1 ? "s" : ""} · ${rupees(r.prices[n])}</option>`).join("");
+  const setAmt = () => { $("#cs-amount").value = r.prices[$("#cs-months").value] || ""; };
   $("#cs-months").onchange = setAmt; setAmt();
   $("#cb-who").innerHTML = r.members.length ? r.members.map(m => `<option value="${m.id}">${esc(m.name)} · ${m.member_id}</option>`).join("")
     : `<option value="">No club members yet</option>`;
@@ -622,7 +716,8 @@ $("#cs-go").onclick = async () => {
     const p = found[0];
     if (!confirm(`${p.name} (${p.member_id}): club membership for ${$("#cs-months").value} month(s), ${rupees(+$("#cs-amount").value || 0)} received by ${METHOD[A.methods["cs-method"]]}?`)) return;
     const r = await api("/api/admin/club/sell", { user_id: p.id, months: +$("#cs-months").value, amount: $("#cs-amount").value, method: A.methods["cs-method"] });
-    toast(`Saved. ${p.name}'s club membership runs ${niceDate(r.club.start_date)} → ${niceDate(r.club.end_date)}.`);
+    toast(`Saved. ${p.name}'s club membership runs ${niceDate(r.club.start_date)} → ${niceDate(r.club.end_date)}${r.club.balance ? `; ${rupees(r.club.balance)} still due` : ""}. Invoice sent on WhatsApp.`);
+    showLogin(p.name, p.member_id, r.club.temp_password);
     $("#cs-who").value = ""; loadClub(); refresh();
   } catch (e) { toast(e.message, true); }
 };

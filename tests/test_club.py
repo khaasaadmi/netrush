@@ -11,7 +11,7 @@ class ClubTests(Base):
         super().setUp()
         self.uid = self.run_quiet(members.upsert_person, "Zoya Khan", "9811122233")
 
-    def sell(self, months=12, amount=50000):
+    def sell(self, months=12, amount=None):
         return self.run_quiet(club.sell, self.uid, months, "Asha", "upi", amount)
 
     def left(self, sport):
@@ -32,7 +32,7 @@ class ClubTests(Base):
         u = club.usage(self.uid)
         self.assertEqual((u["current"]["from"], u["current"]["to"]), ("2026-09-28", "2026-10-27"))
         self.assertEqual(u["current"]["total"]["included"], 53)
-        self.assertEqual(db.one("SELECT SUM(amount) AS a FROM payments WHERE kind='club'")["a"], 50000)
+        self.assertEqual(db.one("SELECT SUM(amount) AS a FROM payments WHERE kind='club'")["a"], 50000)   # 12-month price
 
     def test_booking_spends_that_sports_hours_only(self):
         self.sell(1)
@@ -139,16 +139,12 @@ class ClubTests(Base):
         self.assertEqual([(r["name"], r["left"]["padel"]) for r in roster], [("Zoya Khan", 7)])
 
     def test_online_renewal(self):
-        config.CLUB_PRICE_MONTHLY = 9000
-        try:
-            self.sell(1)
-            from app import payments
-            from tests.test_core import rzp_proof
-            pay = club.order(self.uid, 3)
-            self.assertEqual(pay["amount"], 27000)
-            p, _ = payments.capture(pay["payment_id"], rzp_proof(pay["payment_id"]))
-            m = self.run_quiet(club.complete_online, p)
-            self.assertEqual(m["months"], 3)
-            self.assertIsNone(self.run_quiet(club.complete_online, p))        # once only
-        finally:
-            config.CLUB_PRICE_MONTHLY = 0
+        self.sell(1)
+        from app import payments
+        from tests.test_core import rzp_proof
+        pay = club.order(self.uid, 3)
+        self.assertEqual(pay["amount"], 16000)                                # the 3-month price
+        p, _ = payments.capture(pay["payment_id"], rzp_proof(pay["payment_id"]))
+        m = self.run_quiet(club.complete_online, p)
+        self.assertEqual(m["months"], 3)
+        self.assertIsNone(self.run_quiet(club.complete_online, p))            # once only

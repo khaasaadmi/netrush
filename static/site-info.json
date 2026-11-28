@@ -3,7 +3,7 @@
   "courts": [
    {
     "sport": "badminton",
-    "per_hour": 1000,
+    "per_hour": 900,
     "courts": 2
    },
    {
@@ -21,25 +21,75 @@
   "plans": [
    {
     "id": 1,
-    "name": "Monthly Membership (online)",
-    "sport": null,
+    "name": "Badminton Membership",
+    "sport": "badminton",
     "duration_days": 30,
     "price": 2000
+   },
+   {
+    "id": 2,
+    "name": "Pickleball Membership",
+    "sport": "pickleball",
+    "duration_days": 30,
+    "price": 2500
+   },
+   {
+    "id": 3,
+    "name": "Padel Membership",
+    "sport": "padel",
+    "duration_days": 30,
+    "price": 6000
    }
   ],
   "batches": [],
   "slot_min": 60,
   "refund_policy": "Free cancellation up to 24 hours before. 50% back if cancelled 6–24 hours before. No refund after that.",
   "first_discount_pct": 15,
-  "referral_reward": 300
+  "referral_reward": 300,
+  "players_per_court": 6,
+  "club": {
+   "name": "Club Membership",
+   "hours": {
+    "badminton": 26,
+    "pickleball": 20,
+    "padel": 7
+   },
+   "prices": [
+    {
+     "months": 1,
+     "price": 6000
+    },
+    {
+     "months": 3,
+     "price": 16000
+    },
+    {
+     "months": 6,
+     "price": 30000
+    },
+    {
+     "months": 12,
+     "price": 50000
+    }
+   ]
+  },
+  "trial_fee": 0,
+  "enquiry_only": [
+   "NetRush Club",
+   "Membership & paid trial",
+   "Yoga classes",
+   "Arena hire",
+   "Events & parties",
+   "Academy"
+  ]
  },
  "config": {
   "facility": "NetRush",
   "sports": [
    {
     "sport": "badminton",
-    "price": 1000,
-    "price_per_hour": 1000,
+    "price": 900,
+    "price_per_hour": 900,
     "courts": [
      {
       "id": "B1",
@@ -85,12 +135,21 @@
   ],
   "open_hour": 6,
   "close_hour": 23,
-  "membership_monthly": 2000,
   "referral_reward": 300,
   "reserve_hours": 3,
   "refund_policy": "Free cancellation up to 24 hours before. 50% back if cancelled 6–24 hours before. No refund after that.",
   "first_discount_pct": 15,
   "online_pay": false,
+  "players_per_court": 6,
+  "club_monthly": 6000,
+  "enquiry_only": [
+   "NetRush Club",
+   "Membership & paid trial",
+   "Yoga classes",
+   "Arena hire",
+   "Events & parties",
+   "Academy"
+  ],
   "otp": false
  }
 }

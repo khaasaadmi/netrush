@@ -26,6 +26,10 @@ PARAMS = {
     "reservation_released": ["name", "ref", "court", "when"],
     "referral_reward": ["name", "friend", "amount", "credit"],
     "event_enquiry": ["name", "phone", "people", "message"],
+    "member_welcome": ["name", "member_id", "password", "plan", "valid_until", "login_url", "account_url"],
+    "membership_renewed": ["name", "plan", "valid_until", "invoice_url"],
+    "membership_last_day": ["name", "plan", "renew_url"],
+    "payment_received": ["name", "amount", "what", "balance", "invoice_url"],
 }
 
 TEXT = {
@@ -43,7 +47,7 @@ TEXT = {
     "you now have {credit} off your next membership payment. Thank you!",
     "reservation_released": "Hi {name}, your reservation {ref} ({court}, {when}) was not confirmed in time and "
     "has been released. Book again any time at " + config.PUBLIC_URL + "/book",
-    "membership_reminder": "Hi {name}, your {plan} membership {when} ({end_date}). "
+    "membership_reminder": "Hi {name}, a quick reminder: your {plan} {when} ({end_date}). "
     "Renew online at " + config.PUBLIC_URL + "/portal or at the desk to keep playing.",
     "academy_fee_reminder": "Hi {name}, academy fees for {batch} are paid until {end_date} and {when}. "
     "Please renew to continue training.",
@@ -51,6 +55,12 @@ TEXT = {
     "booking_cancelled": "Hi {name}, booking {ref} ({court}, {when}) is cancelled. {refund}",
     "refund_issued": "{amount} has been refunded for {what}. It reaches your account in {days}.",
     "membership_confirmed": "Hi {name}, your {plan} is active until {end_date}. {access}",
+    "member_welcome": "Welcome to NetRush, {name}! Your {plan} is active until {valid_until}. Member ID: {member_id} "
+    "Temporary password: {password} Log in at {login_url} and choose your own password. Your invoice: {account_url}",
+    "membership_renewed": "Hi {name}, thank you! Your {plan} is renewed until {valid_until}. Your invoice: {invoice_url}",
+    "membership_last_day": "Hi {name}, today is the last day of your {plan}. Renew today at the reception or at "
+    "{renew_url} to keep playing without a break.",
+    "payment_received": "Hi {name}, we received {amount} for {what}. Balance due: {balance}. Invoice: {invoice_url}",
 }
 
 

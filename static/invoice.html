@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem("nr_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Invoice · NetRush</title>
+<link rel="icon" href="/brand/favicon.png">
+<link rel="stylesheet" href="/app.css">
+<style>
+  .inv { max-width: 780px; margin: 28px auto; padding: clamp(22px, 5vw, 48px); }
+  .inv-top { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: 20px; }
+  .inv-top .who { margin-left: auto; text-align: right; }
+  .inv-title { font-size: 2rem; font-weight: 800; letter-spacing: -.03em; margin: 0; }
+  .inv-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 24px 0; }
+  .inv-meta h4 { margin: 0 0 6px; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .inv-meta p { margin: 0; line-height: 1.5; }
+  .inv table { width: 100%; border-collapse: collapse; }
+  .inv th { text-align: left; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3);
+    border-bottom: 1px solid var(--line); padding: 10px 6px; }
+  .inv td { padding: 12px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .inv td.n, .inv th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tot { margin-left: auto; width: min(320px, 100%); margin-top: 14px; }
+  .tot div { display: flex; justify-content: space-between; padding: 6px 0; }
+  .tot .grand { border-top: 2px solid var(--ink); margin-top: 6px; padding-top: 10px; font-size: 1.2rem; font-weight: 800; }
+  .stamp { display: inline-block; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; padding: 6px 14px;
+    border-radius: 8px; border: 2px solid currentColor; transform: rotate(-4deg); }
+  .stamp.paid { color: var(--ok); } .stamp.due, .stamp.part-paid { color: var(--warn); }
+  .foot { margin-top: 30px; font-size: .82rem; color: var(--ink-3); }
+  .actions { max-width: 780px; margin: 18px auto 0; display: flex; gap: 10px; justify-content: flex-end; padding: 0 16px; }
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff !important; color: #000; }
+    header.top, .actions, .toast { display: none !important; }
+    .inv { box-shadow: none; border: 0; margin: 0; padding: 0; max-width: none; }
+  }
+  @media (max-width: 560px) { .inv-meta { grid-template-columns: 1fr; } .inv-top .who { margin-left: 0; text-align: left; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="/"><i></i><span>NetRush</span></a>
+  <nav><a href="/portal" class="keep">My account</a></nav></div></header>
+<div class="actions"><button class="ghost" onclick="location.href='/portal'">My account</button>
+  <button class="lime" id="print">Download PDF / Print</button></div>
+<main class="card inv" id="inv"><p class="muted">Loading your invoice…</p></main>
+
+<script src="/common.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const long = d => d ? new Date(d + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+$("#print").onclick = () => window.print();
+api(`/api/invoice?n=${encodeURIComponent(q.get("n") || "")}&k=${encodeURIComponent(q.get("k") || "")}`).then(v => {
+  document.title = `Invoice ${v.number} · ${v.seller.name}`;
+  const label = { paid: "Paid", "part-paid": "Part paid", due: "Payment due" }[v.status];
+  $("#inv").innerHTML = `
+    <div class="inv-top">
+      <div><a class="logo" href="/" style="pointer-events:none"><i></i><span>${esc(v.seller.name)}</span></a>
+        <p class="small muted" style="margin:10px 0 0">${esc(v.seller.address)}<br>${esc(v.seller.phone)} · ${esc(v.seller.web.replace(/^https?:\/\//, ""))}
+        ${v.seller.gstin ? `<br>GSTIN ${esc(v.seller.gstin)}` : ""}</p></div>
+      <div class="who"><p class="inv-title">Invoice</p><p class="small" style="margin:4px 0 12px"><b>${esc(v.number)}</b><br>${long(v.date)}</p>
+        <span class="stamp ${v.status}">${label}</span></div>
+    </div>
+    <div class="inv-meta">
+      <div><h4>Billed to</h4><p><b>${esc(v.customer.name)}</b><br>Member ID ${esc(v.customer.member_id)}<br>${esc(v.customer.phone)}
+        ${v.customer.email ? `<br>${esc(v.customer.email)}` : ""}</p></div>
+      ${v.period_from ? `<div><h4>Valid</h4><p>${long(v.period_from)} to ${long(v.period_to)}</p></div>` : ""}
+    </div>
+    <table><thead><tr><th>Description</th><th class="n">Amount</th></tr></thead><tbody>
+      <tr><td><b>${esc(v.description)}</b>${v.period_from ? `<div class="tiny faint">${long(v.period_from)} – ${long(v.period_to)}</div>` : ""}</td>
+        <td class="n">${rupees(v.gross)}</td></tr>
+      ${v.discount ? `<tr><td>Referral credit</td><td class="n">− ${rupees(v.discount)}</td></tr>` : ""}
+    </tbody></table>
+    <div class="tot">
+      <div><span>Total</span><b class="num">${rupees(v.amount)}</b></div>
+      ${v.payments.map(p => `<div class="small"><span>Paid ${long(p.date)} · ${esc(p.method)}</span><span class="num">− ${rupees(p.amount)}</span></div>`).join("")}
+      <div class="grand"><span>Balance due</span><span class="num">${rupees(v.balance)}</span></div>
+    </div>
+    <p class="foot">${v.balance ? "Please pay the balance at the reception (cash, UPI or card). " : "Thank you! "}Prices include all
+      applicable taxes. This is a computer-generated invoice and needs no signature.</p>`;
+}).catch(e => {
+  $("#inv").innerHTML = e.status === 404
+    ? `<h2>Invoice not found</h2><p class="muted">Please use the link from your WhatsApp message, or find it under Invoices in <a href="/portal">your account</a>.</p>`
+    : `<h2>Couldn't load the invoice</h2><p class="muted">The arena's system is briefly offline. Please try again in a few minutes.</p>`;
+});
+</script>
+</body>
+</html>

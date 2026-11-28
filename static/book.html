@@ -130,7 +130,7 @@ async function init() {
     <button class="sport" style="--c:var(--${s.sport})" data-sport="${s.sport}" aria-pressed="false">
       <span class="ico">${SPORT_ICON[s.sport] || ""}</span>
       <span><b>${SPORT_LABEL[s.sport] || s.sport}</b><span>${s.courts.length} court${s.courts.length > 1 ? "s" : ""}</span></span>
-      <span class="price"><strong>${rupees(s.price_per_hour)}</strong><span>per hour</span></span>
+      <span class="price"><strong>${rupees(s.price_per_hour)}</strong><span>per court / hour · up to ${S.cfg.players_per_court || 6} players</span></span>
     </button>`).join("");
   $$("#sports .sport").forEach(b => b.onclick = () => pickSport(b.dataset.sport));
   const [y, m, d] = S.cfg.today.split("-").map(Number);

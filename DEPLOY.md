@@ -258,8 +258,8 @@ Every club month includes **26 h badminton + 20 h pickleball + 7 h padel = 53 h*
 from the start date to the day before the same date next month.
 
 - **Selling:** Admin → **Club** → *Sell or renew*: mobile or member ID, months (1–12), amount received, cash / UPI /
-  card. Add the person in People first and create their login there. Set `CLUB_PRICE_MONTHLY` to fill in the
-  amount automatically and let members renew online.
+  card. Prices: 1 month ₹6,000 · 3 months ₹16,000 · 6 months ₹30,000 · 12 months ₹50,000 (`CLUB_PRICES`). Add the
+  person in People first; their login is created and sent on WhatsApp with the sale.
 - **Serial numbers:** at the sale every club month gets one 6-digit serial per included hour, per sport (12 months
   = 636). Admin → Club → *Usage & serials* lists this month's (green = booked, grey = unused, red = expired).
 - **Booking:** the member books in the portal (*Book with club hours*) or the desk books for them (Admin → Club).
@@ -272,6 +272,32 @@ from the start date to the day before the same date next month.
 - **No face entry** for club members (`CLUB_FACE_ACCESS=0`), so every visit goes through a booked hour.
 - **Usage** is visible to the member (portal) and to reception and admin (Admin → Club). Reminders go out 7 days
   before the end and on the last day.
+
+## 9b. At the desk: members, invoices and part payments
+
+**Launch day: entering members who already paid** (mid-month, before the new system):
+1. Admin → **People → + Add person**: name and WhatsApp number → Save.
+2. On their row press **Existing member**: choose their plan (or *NetRush Club* and how many club months they've
+   paid for, counting the current one) and the **renewal date** (the last day of what they've paid) → *Save and send
+   login*. Nothing is charged.
+3. They get a WhatsApp with their **member ID, a temporary password, the login link and their renewal date**. The
+   same login shows once on screen, in case WhatsApp is down. At their first login they set their own password.
+
+**Selling or renewing** (People → *Sell / renew plan* or *Enroll*; Club → *Sell or renew*):
+- Pick the months; the total fills in. **Amount received now** can be less: that's a part payment. Choose cash,
+  UPI QR or card.
+- The system creates an **invoice** (e.g. NR-2026-0007) and sends it on WhatsApp: a new person gets the welcome
+  message with their login, someone renewing gets a "renewed until …" message with the invoice link.
+- What's still owed shows on their row in People as **₹… due → Collect**. Collecting sends a receipt with the new
+  balance. Payments made online through Razorpay settle automatically.
+- Members see all their invoices in the portal (**Invoices → View / PDF**) and can print or save them as PDF.
+
+**Reminders** go out on WhatsApp **3 days before** a membership or club membership ends, and **on the last day**.
+
+**Staff logins:** reception and admin log in with their **own mobile number + password**, then a 6-digit code that
+arrives on that mobile's WhatsApp (once WhatsApp is connected). A leaked password alone can't be used to give out
+memberships. A staff login lasts one shift (16 hours). Admin can do everything reception can, plus analytics,
+downloads, staff logins and settings.
 
 ## 10. Member and academy logins
 

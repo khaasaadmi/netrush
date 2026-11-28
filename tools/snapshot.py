@@ -20,8 +20,8 @@ OUT = os.path.join(ROOT, "static", "site-info.json")
 LIVE = "https://netrush.in"
 
 # Only what the public home page needs; nothing private.
-CONFIG_KEYS = ("facility", "sports", "open_hour", "close_hour", "arena", "membership_monthly", "referral_reward",
-               "reserve_hours", "refund_policy", "first_discount_pct", "online_pay")
+CONFIG_KEYS = ("facility", "sports", "open_hour", "close_hour", "arena", "referral_reward", "reserve_hours",
+               "refund_policy", "first_discount_pct", "online_pay", "players_per_court", "club_monthly", "enquiry_only")
 
 
 def from_live():

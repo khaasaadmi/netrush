@@ -35,7 +35,8 @@ the venue, and the desk reads door codes from Admin → Today.
 | (template names) | `door_code`, `booking_confirmed`, `login_otp`, … | Create them in WhatsApp Manager: see "WhatsApp templates to create" below |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Live API keys (`rzp_live_…`) | Razorpay → Account & Settings → API keys |
 | `RAZORPAY_WEBHOOK_SECRET` | A secret you invent for the webhook | Razorpay → Webhooks → add `https://netrush.in/api/payments/razorpay-webhook`, event `payment.captured` |
-| `CLUB_PRICE_MONTHLY` | Club membership price per month | Your decision (leave 0 to type the amount at the desk) |
+| `CLUB_PRICES` | Club prices by length | Already `1:6000,3:16000,6:30000,12:50000`; change only if the prices change |
+| `TRIAL_FEE` | Paid trial fee | Leave `0` ("ask at the reception") until it's decided |
 
 And switch these on once the matching IDs are in:
 
@@ -103,15 +104,23 @@ must be in this order: the server fills them in that order. Meta rejects a templ
 | `reservation_released` | Utility | `Hi {{1}}, your reservation {{2}} ({{3}}, {{4}}) was not confirmed in time and has been released. Book again any time at netrush.in/book` |
 | `booking_cancelled` | Utility | `Hi {{1}}, booking {{2}} ({{3}}, {{4}}) is cancelled. {{5}} Thank you, NetRush.` |
 | `refund_issued` | Utility | `Hello, {{1}} has been refunded for {{2}}. It reaches your account in {{3}}. NetRush` |
-| `membership_confirmed` | Utility | `Hi {{1}}, your {{2}} is active until {{3}}. {{4}} Welcome to NetRush!` |
-| `membership_reminder` | Utility | `Hi {{1}}, your {{2}} membership {{4}} ({{3}}). Renew at netrush.in/portal or at the desk to keep playing.` |
+| `member_welcome` | Utility | `Welcome to NetRush, {{1}}! Your {{4}} is active until {{5}}. Your login: Member ID {{2}}, temporary password {{3}}. Log in at {{6}} and choose your own password. Your invoice: {{7}} See you on court!` |
+| `membership_renewed` | Utility | `Hi {{1}}, thank you for renewing! Your {{2}} is now active until {{3}}. Your invoice: {{4}} See you on court!` |
+| `membership_reminder` (3 days before) | Utility | `Hi {{1}}, a quick reminder: your {{2}} {{4}} ({{3}}). Renew at the reception or at netrush.in/portal to keep playing without a break.` |
+| `membership_last_day` | Utility | `Hi {{1}}, today is the last day of your {{2}}. Renew today at the reception or at {{3}} so you don't miss a game.` |
+| `payment_received` | Utility | `Hi {{1}}, we received {{2}} for {{3}}. Balance due: {{4}}. Your invoice: {{5}} Thank you!` |
 | `academy_fee_reminder` | Utility | `Hi {{1}}, academy fees for {{2}} are paid until {{3}} and {{4}}. Please renew to continue training.` |
 | `referral_reward` | Utility | `Hi {{1}}, {{2}} just joined NetRush with your referral. {{3}} credit added: you now have {{4}} off your next membership payment. Thank you!` |
 | `event_enquiry` (to staff) | Utility | `New event enquiry from {{1}} ({{2}}) for {{3}} people. Message: {{4}}. Details in Admin > Events.` |
 
 - The door-code sentence about the keypad must be what guests really type on your terminal: confirm it with the
   installer before submitting, and put the same sentence in `DOOR_KEYPAD_STEPS`.
-- Submit the first four first; they're what a guest needs. Approval usually takes minutes to a few hours.
+- **Before Monday, submit these first:** `login_otp` (also used for staff login codes), `member_welcome`,
+  `membership_renewed`, `door_code`, `booking_confirmed`, `reservation_received`. Approval usually takes minutes
+  to a few hours. The reminders (`membership_reminder`, `membership_last_day`) are needed from the first renewal.
+- `member_welcome` carries the temporary password. If Meta rejects it for that, tell me: I'll switch it to a
+  one-time "set your password" link instead.
+- `staff_login_code` doesn't need its own template: staff codes use `login_otp`.
 - Meta adds the sample values it asks for; use realistic ones (e.g. `Riya`, `482913`, `Badminton Court 1`).
 
 ## SMS is switched off

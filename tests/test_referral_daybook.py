@@ -35,9 +35,9 @@ class ReferralTests(Base):
     def test_credit_comes_off_referrers_next_payment_online(self):
         self.join_at_desk(self.newcomer(ref="NR-0002"))
         pay = self.buy_online(self.AARAV)
-        self.assertEqual((pay["amount"], pay["credit_used"]), (config.ONLINE_MEMBERSHIP_MONTHLY - 300, 300))
+        self.assertEqual((pay["amount"], pay["credit_used"]), (2500 - 300, 300))                # their Badminton Monthly plan
         self.assertEqual(self.credit(self.AARAV), 0)
-        self.assertEqual(self.buy_online(self.AARAV)["amount"], config.ONLINE_MEMBERSHIP_MONTHLY)  # used once
+        self.assertEqual(self.buy_online(self.AARAV)["amount"], 2500)  # credit used once
 
     def test_credit_comes_off_at_the_desk_too(self):
         self.join_at_desk(self.newcomer(ref="NR-0002"))
@@ -71,9 +71,9 @@ class ReferralTests(Base):
             members.set_referrer(3, "NR-0002")                              # existing members can't be "referred"
 
     def test_many_referrals_can_cover_a_whole_month(self):
-        db.conn().execute("UPDATE users SET credit=2400 WHERE id=?", (self.AARAV,))
+        db.conn().execute("UPDATE users SET credit=2900 WHERE id=?", (self.AARAV,))
         pay = self.buy_online(self.AARAV)
-        self.assertEqual((pay["amount"], pay["credit_used"]), (0, 2000))
+        self.assertEqual((pay["amount"], pay["credit_used"]), (0, 2500))
         self.assertEqual(self.credit(self.AARAV), 400)                      # the rest carries over
         self.assertEqual(len(members.status(self.AARAV)["memberships"]), 2)
 

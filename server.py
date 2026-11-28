@@ -14,7 +14,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from app import (access, analytics, auth, bookings, club, clock, config, db, events, firebase, health, members, notify,
+from app import (access, analytics, auth, bookings, club, clock, config, db, events, firebase, health, invoices,
+                 members, notify,
                  payments, scheduler, tracking)
 from app.auth import AuthError
 from app.bookings import BookingError
@@ -25,7 +26,7 @@ from app.payments import PaymentError
 
 STATIC = Path(__file__).parent / "static"
 PAGES = {"/": "landing.html", "/book": "book.html", "/portal": "portal.html", "/admin": "admin.html", "/pay": "pay.html",
-         "/booking": "booking.html"}
+         "/booking": "booking.html", "/invoice": "invoice.html"}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript",
          ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".jpg": "image/jpeg",
          ".jpeg": "image/jpeg", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8",
@@ -82,8 +83,9 @@ def get_config(req):
             "open_hour": config.OPEN_HOUR, "close_hour": config.CLOSE_HOUR,
             "arena": {"phone": config.ARENA_PHONE, "address": config.ARENA_ADDRESS, "maps": config.ARENA_MAPS_URL,
                       "instagram": config.ARENA_INSTAGRAM},
-            "membership_months": config.ONLINE_MEMBERSHIP_MONTH_OPTIONS,
-            "membership_monthly": config.ONLINE_MEMBERSHIP_MONTHLY}
+            "membership_months": config.MEMBERSHIP_MONTH_OPTIONS,
+            "players_per_court": config.PLAYERS_PER_COURT, "club_monthly": config.CLUB_PRICE_MONTHLY,
+            "staff_code": auth.staff_code_required(), "enquiry_only": config.ENQUIRY_ONLY}
 
 
 @route("GET", "/api/availability")
@@ -123,7 +125,8 @@ def event_enquiry(req):
     b = req.body
     src = b.get("src") if isinstance(b.get("src"), dict) else {}
     events.submit(b.get("name"), b.get("phone"), b.get("people"), b.get("message"), req.ip,
-                  tracking.booking_tag(src.get("source"), src.get("campaign"), src.get("referrer")), b.get("website"))
+                  tracking.booking_tag(src.get("source"), src.get("campaign"), src.get("referrer")), b.get("website"),
+                  b.get("topic"))
     return {"ok": True}
 
 
@@ -355,7 +358,7 @@ def me_credentials(req):
 def pricing(req):
     """Everything a visitor might pay: courts per hour, membership plans and academy batches."""
     from app import seed
-    plans = db.all_("SELECT id, name, sport, duration_days, price FROM plans ORDER BY price")
+    plans = db.all_("SELECT id, name, sport, duration_days, price FROM plans WHERE active=1 ORDER BY price")
     batches = db.all_("SELECT name, coach, weekdays, start_time, end_time, monthly_fee FROM academy_batches "
                       "ORDER BY monthly_fee")
     for b in batches:
@@ -365,13 +368,31 @@ def pricing(req):
                        for s, p in config.PRICES_PER_HOUR.items()],
             "online_plan": seed.ONLINE_PLAN, "plans": plans, "batches": batches,
             "slot_min": config.SLOT_MIN, "refund_policy": bookings.refund_policy_text(),
-            "first_discount_pct": config.FIRST_BOOKING_DISCOUNT_PCT, "referral_reward": config.REFERRAL_REWARD}
+            "first_discount_pct": config.FIRST_BOOKING_DISCOUNT_PCT, "referral_reward": config.REFERRAL_REWARD,
+            "players_per_court": config.PLAYERS_PER_COURT,
+            "club": {"name": club.PLAN_NAME, "hours": config.CLUB_HOURS,
+                     "prices": [{"months": n, "price": club.price_for(n)} for n in config.CLUB_MONTH_OPTIONS]},
+            "trial_fee": config.TRIAL_FEE, "enquiry_only": config.ENQUIRY_ONLY}
 
 
 @route("POST", "/api/auth/admin")
 def admin_login(req):
-    req.set_cookie = auth.admin_login(req.body.get("phone"), req.body.get("password"))
+    """Staff: phone + password, then (once WhatsApp is connected) the code sent to that phone."""
+    b = req.body
+    token = auth.staff_login(b.get("phone"), b.get("password"), b.get("code"), req.ip)
+    if not token:
+        return {"need_code": True}
+    req.set_cookie = token
     return {"ok": True}
+
+
+@route("GET", "/api/invoice")
+def invoice(req):
+    """An invoice, for whoever holds its private link (sent on WhatsApp, listed in the member's portal)."""
+    inv = invoices.by_link(req.query.get("n"), req.query.get("k"))
+    if not inv:
+        raise HttpError(404, "Invoice not found")
+    return invoices.public(inv)
 
 
 @route("POST", "/api/auth/logout")
@@ -524,7 +545,7 @@ def get_health(req):
 
 @route("GET", "/api/admin/catalog", "staff")
 def catalog(req):
-    return {"plans": db.all_("SELECT * FROM plans ORDER BY id"),
+    return {"plans": db.all_("SELECT * FROM plans WHERE active=1 ORDER BY price"),
             "batches": db.all_("SELECT * FROM academy_batches ORDER BY id"),
             "courts": db.all_("SELECT * FROM courts ORDER BY id")}
 
@@ -541,6 +562,10 @@ def people(req):
         r["credit"], r["referred_by"] = s["referral"]["credit"], s["referral"]["referred_by"]
         r["referrals"] = len(s["referral"]["friends"])
         r["member_id"] = auth.member_id(r["id"])
+        r["club_until"] = s["club"] and s["club"]["until"]
+        r["dues"] = [{"kind": i["kind"], "ref_id": i["ref_id"], "number": i["number"], "description": i["description"],
+                      "balance": i["balance"], "url": i["url"]} for i in invoices.for_user(r["id"]) if i["balance"]]
+        r["invoices"] = [{"number": i["number"], "url": i["url"], "status": i["status"]} for i in invoices.for_user(r["id"])][:5]
     return {"people": rows}
 
 
@@ -571,13 +596,33 @@ def issue_login(req, uid):
 def add_membership(req):
     return {"membership": members.add_membership(int(req.body["user_id"]), int(req.body["plan_id"]),
                                                  int(req.body.get("months", 1)), req.user["name"],
-                                                 req.body.get("method") or "cash")}
+                                                 req.body.get("method") or "cash", req.body.get("received"))}
+
+
+@route("POST", r"/api/admin/people/(\d+)/import", "staff")
+def import_existing(req, uid):
+    """Launch day: someone who was already a member. kind 'plan' (plan_id, until) or 'club' (until, months)."""
+    b = req.body
+    if b.get("kind") == "club":
+        return {"club": club.import_existing(int(uid), b.get("until"), b.get("months") or 1, req.user["name"])}
+    return {"membership": members.import_member(int(uid), int(b.get("plan_id") or 0), b.get("until"), req.user["name"])}
+
+
+@route("POST", "/api/admin/collect", "staff")
+def collect_balance(req):
+    """The desk takes (part of) what's still owed on a membership, club or academy invoice."""
+    b = req.body
+    if b.get("kind") not in ("membership", "club", "academy"):
+        raise HttpError(400, "Unknown kind")
+    return {"invoice": members.collect(b["kind"], int(b["ref_id"]), b.get("amount"), req.user["name"],
+                                       b.get("method") or "cash")}
 
 
 @route("GET", "/api/admin/club", "staff")
 def club_roster(req):
     return {"members": club.roster(), "hours_per_month": config.CLUB_HOURS,
-            "price_monthly": config.CLUB_PRICE_MONTHLY, "month_options": config.CLUB_MONTH_OPTIONS}
+            "price_monthly": config.CLUB_PRICE_MONTHLY, "month_options": config.CLUB_MONTH_OPTIONS,
+            "prices": {str(n): club.price_for(n) for n in config.CLUB_MONTH_OPTIONS}}
 
 
 @route("GET", r"/api/admin/people/(\d+)/club", "staff")
@@ -610,14 +655,14 @@ def enroll(req):
     b = req.body
     return {"enrollment": members.enroll(int(b["user_id"]), int(b["batch_id"]), b.get("level"),
                                          int(b.get("months", 1)), req.user["name"],
-                                         b.get("method") or "cash")}
+                                         b.get("method") or "cash", b.get("received"))}
 
 
 @route("POST", "/api/admin/academy-fee", "staff")
 def academy_fee(req):
     return {"fee_paid_until": members.pay_academy_fee(int(req.body["enrollment_id"]),
                                                       int(req.body.get("months", 1)), req.user["name"],
-                                                      req.body.get("method") or "cash")}
+                                                      req.body.get("method") or "cash", req.body.get("received"))}
 
 
 @route("POST", "/api/admin/bookings", "staff")

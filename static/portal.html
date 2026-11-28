@@ -46,10 +46,10 @@
       <div class="eyebrow" style="color:rgb(255 255 255 / .5)">Members · Academy · Guests</div>
       <h1 style="color:#fff;margin-top:8px">Your game, <span style="color:var(--lime)">one tap away.</span></h1>
       <ul style="padding-left:18px">
-        <li>See your membership status and days left</li>
-        <li>Join or renew online, ₹<span id="mprice">2,000</span> / month</li>
+        <li>See your membership, club hours and renewal date</li>
+        <li>Book courts and renew your plan</li>
+        <li>Download your invoices</li>
         <li>Refer a friend, get ₹<span id="rprice">300</span> off</li>
-        <li>Pay for, manage and cancel court bookings</li>
       </ul>
     </div>
     <div class="form">
@@ -58,8 +58,9 @@
         <button data-t="member" aria-pressed="true">Member / academy</button><button data-t="guest" aria-pressed="false">Guest</button></div>
 
       <div id="l-member">
-        <p class="small muted">Use the member ID (e.g. NR-0012) or username and password from the reception.</p>
-        <div class="field"><label for="m-id">Member ID, username or mobile</label><input id="m-id" autocomplete="username" placeholder="NR-0012"></div>
+        <p class="small muted">Use the member ID (e.g. NR-0012) and password we sent you on WhatsApp, or your own
+          username and password.</p>
+        <div class="field"><label for="m-id">Username or member ID</label><input id="m-id" autocomplete="username" placeholder="NR-0012"></div>
         <div class="field"><label for="m-pw">Password</label><input id="m-pw" type="password" autocomplete="current-password"></div>
         <button id="m-go" class="block" style="margin-top:16px">Log in</button>
         <p class="small muted" style="margin:12px 0 0">No login yet, or forgot your password? The reception sets it up for you.</p>
@@ -115,7 +116,6 @@ async function load() {
   CFG = CFG || await api("/api/config");
   rememberCampaign();
   $("#facility").textContent = CFG.facility; document.title = "My " + CFG.facility;
-  $("#mprice").textContent = Number(CFG.membership_monthly).toLocaleString("en-IN");
   $("#rprice").textContent = CFG.referral_reward;
   try {
     ME = await api("/api/me");
@@ -246,19 +246,20 @@ function render(s) {
       <div class="meter ${m.state === "expired" ? "bad" : m.state === "expiring" ? "warn" : ""}"><i style="width:${pct}%"></i></div></div>`;
   }).join("");
 
-  const o = s.membership_offer, total = o.monthly * pick, credit = Math.min(rf.credit, total), due = total - credit;
-  const buy = isClub && !s.memberships.length ? "" : !isMember ? `<div class="card">
+  const o = s.membership_offer || { plan: "", monthly: 0, months: [], starts: CFG.today },
+    total = o.monthly * pick, credit = Math.min(rf.credit, total), due = total - credit;
+  const buy = (isClub && !s.memberships.length) || (isMember && !s.membership_offer) ? "" : !isMember ? `<div class="card">
       <div class="eyebrow">Become a member</div>
       <h3 style="margin-top:6px">Join at the reception</h3>
       <p class="small muted">Memberships${isAcademy ? "" : " and academy places"} are set up at the reception, where we also register your face for door entry.
         From then on you can renew online here.</p>
-      <a class="btn ghost sm" href="/#pricing">See plans and prices</a>
+      <a class="btn ghost sm" href="/#rates">See plans and prices</a>
       ${rf.can_enter_code ? `<div class="divider"></div><p class="small muted" style="margin:0 0 8px">Invited by a member? Save their code so they get ₹${rf.reward} off when you join.</p>
         <div class="row" style="flex-wrap:nowrap"><input id="rc" placeholder="Friend's referral code, e.g. NR-0012" value="${esc(store.get("nr_ref") || "")}"><button class="ghost sm" id="rc-go">Save</button></div>`
         : rf.referred_by ? `<p class="small" style="color:var(--ok);margin:10px 0 0"><b>✓ Referred by ${esc(rf.referred_by)}.</b></p>` : ""}
     </div>` : `<div class="card">
       <div class="eyebrow">${isMember ? "Renew online" : "Become a member"}</div>
-      <h3 style="margin-top:6px">${esc(o.plan.replace(" (online)", ""))}: all courts, all month</h3>
+      <h3 style="margin-top:6px">${esc(o.plan)}</h3>
       ${memList}
       <div class="plans">${o.months.map(n => `<button class="plan" data-m="${n}" aria-pressed="${n === pick}">
         <b>${n} month${n > 1 ? "s" : ""}</b><span>${rupees(o.monthly * n)}</span></button>`).join("")}</div>
@@ -325,7 +326,13 @@ function render(s) {
       <div class="field"><label for="c-new">New password</label><input id="c-new" type="password" autocomplete="new-password"></div>
       <div class="field"><label for="c-user">Username (optional)</label><input id="c-user" value="${esc(u.username || "")}" autocomplete="username"></div>
       <button class="sm" id="c-go" style="margin-top:12px">Save</button></div>` : "";
-  const cards = [buy, bk, acad, refer, ent, prefs, myLogin].filter(Boolean);
+  const inv = s.invoices.length ? `<div class="card"><h2>Invoices</h2><div class="table-scroll"><table><tbody>
+      ${s.invoices.map(i => `<tr><td><b>${esc(i.number)}</b><div class="tiny faint">${esc(i.description)}</div></td>
+        <td class="num">${rupees(i.amount)}</td>
+        <td>${i.status === "paid" ? `<span class="pill ok">paid</span>` : `<span class="pill warn">${rupees(i.balance)} due</span>`}</td>
+        <td style="text-align:right"><a class="btn sm ghost" href="${i.url}" target="_blank" rel="noopener">View / PDF</a></td></tr>`).join("")}
+    </tbody></table></div>${s.invoices.some(i => i.balance) ? `<p class="small muted" style="margin:10px 0 0">Pay the balance at the reception (cash, UPI or card).</p>` : ""}</div>` : "";
+  const cards = [buy, bk, inv, acad, refer, ent, prefs, myLogin].filter(Boolean);
   let grid = ""; for (let i = 0; i < cards.length; i += 2) grid += `<div class="grid2">${cards[i]}${cards[i + 1] || ""}</div>`;
   $("#dash").innerHTML = `
     <div class="page-head"><div><div class="eyebrow">Welcome${isMember || isAcademy ? " back" : ""}</div><h1 style="margin-top:4px">Hi ${first} 👋</h1></div></div>
@@ -411,9 +418,9 @@ function clubCard(cl) {
       </tbody></table></div><p class="tiny faint">Hours booked / included.</p>` : ""}
     <div class="divider"></div><h3>Renew</h3>
     ${cl.renew_online ? `<div class="plans">${cl.month_options.map(n => `<button class="plan" data-cm="${n}" aria-pressed="${n === clubPick}">
-        <b>${n} month${n > 1 ? "s" : ""}</b><span>${rupees(cl.price_monthly * n)}</span></button>`).join("")}</div>
+        <b>${n} month${n > 1 ? "s" : ""}</b><span>${rupees(cl.prices[n])}</span></button>`).join("")}</div>
       <p class="small muted">Starts ${niceDate(cl.renews_from)}${cl.active ? ", the day after your current club membership ends" : ""}.</p>
-      <button class="lime block" id="club-buy">Pay ${rupees(cl.price_monthly * clubPick)} →</button>`
+      <button class="lime block" id="club-buy">Pay ${rupees(cl.prices[clubPick])} →</button>`
       : `<div class="hint">Renew at the reception or call <a href="tel:${esc(CFG.arena.phone.replace(/\s/g, ""))}"><b>${esc(CFG.arena.phone)}</b></a>. Your next club month starts ${niceDate(cl.renews_from)}.</div>`}
   </div>`;
 }

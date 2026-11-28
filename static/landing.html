@@ -4,120 +4,184 @@
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("nr_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NetRush · Badminton, Padel &amp; Pickleball Courts</title>
-<meta name="description" content="Book badminton, padel and pickleball courts at NetRush in seconds. Pay online or reserve and pay at the venue. Memberships and badminton academy.">
-<meta property="og:title" content="NetRush · Book a court in seconds">
-<meta property="og:description" content="Badminton, padel and pickleball. Pay online or reserve and pay at the venue.">
+<title>NetRush · Badminton, Padel &amp; Pickleball Arena</title>
+<meta name="description" content="NetRush: badminton, padel and pickleball courts. Book a court online in seconds, join the NetRush Club, monthly memberships, yoga classes, events and arena hire.">
+<meta property="og:title" content="NetRush · Badminton, Padel & Pickleball Arena">
+<meta property="og:description" content="Book a court in seconds. NetRush Club, memberships, yoga, events and arena hire.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="/brand/og.jpg">
-<meta name="theme-color" content="#336a29">
+<meta name="theme-color" content="#142e12">
 <link rel="icon" href="/brand/favicon.png">
 <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/app.css">
 <style>
   main.wrap { padding-top: 18px; }
   section { scroll-margin-top: 84px; }
-  .lp-hero { position: relative; overflow: hidden; border-radius: 30px; background: var(--night); color: #fff; isolation: isolate;
-    display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: center; padding: clamp(26px, 5vw, 56px);
-    border: 1px solid rgb(255 255 255 / .07); min-height: 460px; }
-  .lp-hero::before { content: ""; position: absolute; inset: 0; z-index: -1;
-    background: radial-gradient(700px 380px at 92% 0%, color-mix(in srgb, var(--lime) 34%, transparent), transparent 70%),
-      radial-gradient(500px 300px at 0% 100%, rgb(153 180 148 / .22), transparent 70%); }
-  .lp-hero h1 { color: #fff; font-size: clamp(2.3rem, 6vw, 4.2rem); line-height: .98; letter-spacing: -.045em; margin: 14px 0 16px; }
-  .lp-hero h1 em { font-style: normal; color: var(--lime); }
-  .lp-hero p.lead { color: rgb(255 255 255 / .76); font-size: 1.08rem; max-width: 46ch; }
-  .lp-hero .btn.big, .cta-band .btn.big { padding: 15px 26px; font-size: 1.02rem; }
-  .lp-hero .btn.ghost { background: transparent; color: #fff; border-color: rgb(255 255 255 / .28); }
-  .offer-tag { display: inline-flex; gap: 8px; align-items: center; background: var(--lime); color: var(--lime-ink); font-weight: 800;
-    font-size: .8rem; padding: 7px 12px; border-radius: 999px; }
-  .trust { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 26px; color: rgb(255 255 255 / .7); font-size: .85rem; }
-  .trust b { display: block; color: #fff; font-size: 1.25rem; letter-spacing: -.02em; }
-  .court { width: 100%; max-width: 420px; justify-self: center; filter: drop-shadow(0 30px 50px rgb(0 0 0 / .45)); transform: perspective(900px) rotateX(38deg) rotateZ(-18deg); }
-  @media (max-width: 860px) { .lp-hero { grid-template-columns: 1fr; min-height: 0; } .court { display: none; } }
+  .sec { margin-top: clamp(56px, 9vw, 96px); }
+  .sec-head { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; }
+  .sec-head h2 { font-size: clamp(1.7rem, 4vw, 2.7rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.02; margin: 8px 0 0; }
+  .sec-head p { margin: 0 0 4px auto; max-width: 44ch; color: var(--ink-2); }
+  .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: .74rem; font-weight: 800; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--green); }
+  .kicker::before { content: ""; width: 22px; height: 2px; background: currentColor; border-radius: 2px; }
 
-  .sec-head { margin: 56px 0 18px; }
-  .sec-head h2 { font-size: clamp(1.5rem, 3.4vw, 2.2rem); font-weight: 800; letter-spacing: -.035em; margin: 6px 0 0; }
-  .sport-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .scard { position: relative; overflow: hidden; border-radius: 24px; padding: 22px; background: var(--surface); border: 1px solid var(--line);
-    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; text-decoration: none; transition: transform .15s, box-shadow .15s; }
-  .scard:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
-  .scard::after { content: ""; position: absolute; right: -50px; top: -50px; width: 170px; height: 170px; border-radius: 50%;
-    background: color-mix(in srgb, var(--c) 16%, transparent); }
-  .scard .ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
-  .scard .ico svg { width: 32px; height: 32px; }
-  .scard h3 { font-size: 1.3rem; margin: 6px 0 0; }
-  .scard .price { font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; }
-  .scard .price small { font-size: .85rem; font-weight: 600; color: var(--ink-2); }
-  .scard .go { margin-top: auto; font-weight: 800; color: var(--c); display: inline-flex; gap: 6px; align-items: center; }
+  /* ---------- hero */
+  .hero { position: relative; overflow: hidden; border-radius: 34px; background: var(--night); color: #fff; isolation: isolate;
+    padding: clamp(30px, 6vw, 72px); min-height: 560px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 30px; align-items: center; }
+  .hero::before { content: ""; position: absolute; inset: -20%; z-index: -2;
+    background: radial-gradient(40% 50% at 88% 12%, rgb(195 230 174 / .38), transparent 70%),
+      radial-gradient(35% 45% at 8% 92%, rgb(90 79 207 / .28), transparent 70%),
+      radial-gradient(30% 40% at 60% 110%, rgb(221 116 25 / .25), transparent 70%); }
+  .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .07;
+    background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
+    background-size: 46px 46px; mask-image: radial-gradient(70% 70% at 70% 30%, #000, transparent); }
+  .hero h1 { color: #fff; font-size: clamp(2.6rem, 7.4vw, 5.4rem); line-height: .93; letter-spacing: -.055em; margin: 16px 0 18px; }
+  .hero h1 .s1 { color: var(--lime); } .hero h1 .s2 { color: #b9b2ff; } .hero h1 .s3 { color: #ffb672; }
+  .hero .lead { color: rgb(255 255 255 / .76); font-size: clamp(1rem, 1.6vw, 1.15rem); max-width: 48ch; }
+  .hero .row .btn { padding: 15px 26px; font-size: 1.02rem; }
+  .hero .btn.ghost { background: rgb(255 255 255 / .06); color: #fff; border-color: rgb(255 255 255 / .25); }
+  .chip-on-dark { display: inline-flex; gap: 8px; align-items: center; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .16);
+    color: #fff; font-size: .8rem; font-weight: 700; padding: 7px 13px; border-radius: 999px; }
+  .chip-on-dark i { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgb(195 230 174 / .2); }
+  .facts { display: flex; gap: clamp(18px, 4vw, 40px); flex-wrap: wrap; margin-top: 30px; color: rgb(255 255 255 / .62); font-size: .84rem; }
+  .facts b { display: block; color: #fff; font-size: 1.5rem; letter-spacing: -.03em; }
+  .hero-stack { display: grid; gap: 12px; justify-self: end; width: min(100%, 380px); }
+  .hero-card { display: flex; align-items: center; gap: 14px; text-decoration: none; color: #fff; padding: 16px 18px; border-radius: 20px;
+    background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .12); backdrop-filter: blur(6px);
+    transition: transform .2s, background .2s; }
+  .hero-card:hover { transform: translateX(-6px); background: rgb(255 255 255 / .12); }
+  .hero-card .ico { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; flex: none;
+    background: color-mix(in srgb, var(--c) 30%, transparent); color: #fff; }
+  .hero-card .ico svg { width: 28px; height: 28px; }
+  .hero-card b { display: block; font-size: 1.05rem; } .hero-card small { color: rgb(255 255 255 / .6); }
+  .hero-card .pr { margin-left: auto; text-align: right; font-weight: 800; font-size: 1.15rem; white-space: nowrap; }
+  .hero-card .pr small { display: block; font-weight: 600; font-size: .7rem; }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; min-height: 0; } .hero-stack { justify-self: stretch; width: 100%; } }
+
+  /* ---------- courts */
+  .courts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .court { position: relative; overflow: hidden; border-radius: 26px; padding: 24px; background: var(--surface); border: 1px solid var(--line);
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: var(--ink);
+    transition: transform .2s, box-shadow .2s; }
+  .court:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+  .court::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: var(--c); }
+  .court::after { content: ""; position: absolute; right: -60px; top: -60px; width: 190px; height: 190px; border-radius: 50%;
+    background: color-mix(in srgb, var(--c) 13%, transparent); }
+  .court .ico { width: 58px; height: 58px; border-radius: 17px; display: grid; place-items: center; color: var(--c);
+    background: color-mix(in srgb, var(--c) 13%, transparent); }
+  .court .ico svg { width: 32px; height: 32px; }
+  .court h3 { font-size: 1.4rem; margin: 6px 0 0; letter-spacing: -.02em; }
+  .court .amt { font-size: 2.3rem; font-weight: 800; letter-spacing: -.045em; line-height: 1; margin-top: 8px; }
+  .court .per { font-size: .82rem; font-weight: 700; color: var(--ink-2); }
+  .court .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .court .tags span { font-size: .74rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); }
+  .court .go { margin-top: auto; padding-top: 8px; font-weight: 800; color: var(--c); }
+  .note-bar { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 14px 18px; border-radius: 16px;
+    background: var(--surface-2); border: 1px solid var(--line); font-size: .9rem; color: var(--ink-2); }
+  .note-bar b { color: var(--ink); }
+
+  /* ---------- club */
+  .club { position: relative; overflow: hidden; border-radius: 34px; background: linear-gradient(150deg, #0e2a0c, #142e12 45%, #0b1a0a);
+    color: #fff; padding: clamp(28px, 5.5vw, 64px); isolation: isolate; }
+  .club::before { content: ""; position: absolute; inset: 0; z-index: -1;
+    background: radial-gradient(50% 60% at 100% 0%, rgb(195 230 174 / .22), transparent 70%),
+      radial-gradient(40% 50% at 0% 100%, rgb(195 230 174 / .12), transparent 70%); }
+  .club .kicker { color: var(--lime); }
+  .club h2 { color: #fff; font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -.05em; line-height: 1; margin: 12px 0 14px; }
+  .club h2 em { font-style: normal; color: var(--lime); }
+  .club .lead { color: rgb(255 255 255 / .74); max-width: 56ch; font-size: 1.05rem; }
+  .club-top { display: grid; grid-template-columns: 1.1fr .9fr; gap: 30px; align-items: center; }
+  .hours { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .hours div { border-radius: 20px; padding: 18px 16px; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12); }
+  .hours b { display: block; font-size: 2.2rem; letter-spacing: -.04em; line-height: 1; }
+  .hours span { display: block; font-size: .78rem; color: rgb(255 255 255 / .65); margin-top: 6px; font-weight: 600; }
+  .hours div:nth-child(1) b { color: var(--lime); } .hours div:nth-child(2) b { color: #ffb672; } .hours div:nth-child(3) b { color: #b9b2ff; }
+  .tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 34px; }
+  .tier { position: relative; border-radius: 24px; padding: 22px 20px; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .14);
+    display: flex; flex-direction: column; gap: 4px; }
+  .tier.best { background: var(--lime); color: var(--lime-ink); border-color: transparent; transform: translateY(-8px);
+    box-shadow: 0 24px 50px rgb(0 0 0 / .35); }
+  .tier .len { font-weight: 800; font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+  .tier .amt { font-size: 2.1rem; font-weight: 800; letter-spacing: -.045em; margin-top: 8px; }
+  .tier .pm { font-size: .82rem; opacity: .75; font-weight: 600; }
+  .tier .save { margin-top: 10px; align-self: flex-start; font-size: .74rem; font-weight: 800; padding: 5px 10px; border-radius: 999px;
+    background: rgb(195 230 174 / .16); color: var(--lime); }
+  .tier.best .save { background: var(--night); color: var(--lime); }
+  .tier .flag { position: absolute; top: -11px; right: 16px; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    background: var(--night); color: var(--lime); padding: 5px 10px; border-radius: 999px; }
+  .club-cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 28px; }
+  .club-cta .btn.ghost { background: transparent; color: #fff; border-color: rgb(255 255 255 / .28); }
+  .club-cta small { color: rgb(255 255 255 / .6); }
+  @media (max-width: 900px) { .club-top { grid-template-columns: 1fr; } .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tier.best { transform: none; } }
+  @media (max-width: 560px) {
+    .tier { padding: 18px 14px; } .tier .amt { font-size: 1.55rem; } .tier .len { font-size: .72rem; }
+    .hours b { font-size: 1.7rem; } .hours div { padding: 14px 12px; }
+    header.top nav a.cta { display: none; }   /* the floating "Book a court" button covers it on phones */
+  }
+
+  /* ---------- memberships + more */
+  .plans3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .plan { border-radius: 24px; padding: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 8px; }
+  .plan .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 18%, transparent); }
+  .plan h3 { margin: 10px 0 0; font-size: 1.2rem; }
+  .plan .amt { font-size: 2rem; font-weight: 800; letter-spacing: -.04em; } .plan .amt small { font-size: .85rem; color: var(--ink-2); font-weight: 600; }
+  .trial { margin-top: 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 20px 24px; border-radius: 22px;
+    border: 1.5px dashed color-mix(in srgb, var(--green) 45%, transparent); background: color-mix(in srgb, var(--lime) 18%, var(--surface)); }
+  .trial h3 { margin: 0; } .trial p { margin: 4px 0 0; color: var(--ink-2); }
+  .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .tile { position: relative; overflow: hidden; border-radius: 28px; padding: 28px; min-height: 280px; display: flex; flex-direction: column;
+    color: #fff; isolation: isolate; }
+  .tile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--bgx); }
+  .tile .kicker { color: rgb(255 255 255 / .75); }
+  .tile h3 { color: #fff; font-size: 1.7rem; letter-spacing: -.035em; margin: 12px 0 8px; }
+  .tile p { color: rgb(255 255 255 / .78); margin: 0; }
+  .tile .row { margin-top: auto; padding-top: 20px; }
+  .tile .btn.ghost { background: transparent; color: #fff; border-color: rgb(255 255 255 / .35); }
+  .tile .deco { position: absolute; right: -30px; bottom: -30px; width: 170px; height: 170px; z-index: -1; opacity: .22; }
+  .t-yoga { --bgx: linear-gradient(150deg, #5a4fcf, #2e2785); }
+  .t-events { --bgx: radial-gradient(120% 90% at 0% 100%, #ffb062 0%, transparent 55%), linear-gradient(150deg, #3a1d0b, #1a120c); }
+  .t-academy { --bgx: linear-gradient(150deg, #336a29, #142e12); }
+  @media (max-width: 900px) { .courts, .plans3, .more { grid-template-columns: 1fr; } }
+
+  /* ---------- rate card */
+  .rates { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; align-items: start; }
+  .rate { border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 8px 22px 14px; }
+  .rate h3 { margin: 16px 0 4px; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  .rate table { width: 100%; border-collapse: collapse; }
+  .rate td { padding: 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .rate tr:last-child td { border-bottom: 0; }
+  .rate td:last-child { text-align: right; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rate td .sub { display: block; font-weight: 500; font-size: .8rem; color: var(--ink-3); }
+  .rate .ask { font-weight: 700; color: var(--green); }
+  @media (max-width: 900px) { .rates { grid-template-columns: 1fr; } }
+
+  /* ---------- how, visit, faq */
   .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: h; }
-  .how > div { counter-increment: h; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
-  .how > div::before { content: counter(h); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px;
+  .how > div { counter-increment: h; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 24px; }
+  .how > div::before { content: counter(h); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px;
     background: var(--night); color: var(--lime); font-weight: 800; margin-bottom: 14px; }
-  .how h3 { font-size: 1.05rem; }
-  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .panel { border-radius: 26px; padding: clamp(22px, 4vw, 34px); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
-  .panel.dark { background: var(--night); color: #fff; border-color: rgb(255 255 255 / .07); }
-  .panel.dark p, .panel.dark li { color: rgb(255 255 255 / .76); }
-  .panel .big { font-size: 2.6rem; font-weight: 800; letter-spacing: -.04em; }
-  .panel .big small { font-size: .95rem; font-weight: 600; opacity: .7; }
-  .panel ul { padding-left: 0; list-style: none; margin: 14px 0 20px; }
-  .panel li { padding-left: 28px; position: relative; margin: 9px 0; }
-  .panel li::before { content: "✓"; position: absolute; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--lime);
-    color: var(--lime-ink); font-size: .7rem; font-weight: 800; display: grid; place-items: center; top: 2px; }
-  .cta-band { margin-top: 56px; border-radius: 30px; background: var(--lime); color: var(--lime-ink); padding: clamp(26px, 5vw, 48px);
-    display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
-  .cta-band h2 { font-size: clamp(1.5rem, 3.6vw, 2.3rem); margin: 0; letter-spacing: -.035em; }
-  .cta-band { background: var(--green) !important; color: #fff !important; }
-  .cta-band .btn { background: #fff; color: var(--night); }
-  .price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
-  .price-grid td { padding: 10px 4px; }
-  .price-grid td:last-child { text-align: right; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .price-grid td .tiny { display: block; font-weight: 500; color: var(--ink-3); }
-  .price-notes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-  .price-notes span { font-size: .84rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; }
-  @media (max-width: 860px) { .price-grid { grid-template-columns: 1fr; } }
-  /* events: the lounge's ambient lighting, as warm string lights (a real photo can go in /brand/events.jpg) */
-  .ev { position: relative; overflow: hidden; border-radius: 30px; color: #fff; min-height: 420px; isolation: isolate;
-    display: grid; grid-template-columns: 1fr 1.1fr; align-items: center;
-    background: linear-gradient(110deg, rgb(12 10 8 / .25), rgb(12 10 8 / .82) 55%), url(/brand/events.jpg) center / cover, #1a120c; }
-  .ev-art { position: absolute; inset: 0; z-index: -1; overflow: hidden;
-    background: radial-gradient(520px 340px at 20% 70%, rgb(255 168 76 / .35), transparent 70%),
-      radial-gradient(420px 300px at 75% 15%, rgb(214 112 255 / .18), transparent 70%); }
-  .ev-art i { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #ffd27a;
-    box-shadow: 0 0 18px 6px rgb(255 196 92 / .55), 0 0 60px 18px rgb(255 160 60 / .2); animation: glow 4s ease-in-out infinite; }
-  .ev-art i:nth-child(1) { left: 4%; top: 14%; } .ev-art i:nth-child(2) { left: 12%; top: 20%; animation-delay: .4s; }
-  .ev-art i:nth-child(3) { left: 20%; top: 24%; animation-delay: .9s; } .ev-art i:nth-child(4) { left: 28%; top: 25%; animation-delay: 1.3s; }
-  .ev-art i:nth-child(5) { left: 36%; top: 22%; animation-delay: 1.8s; } .ev-art i:nth-child(6) { left: 43%; top: 17%; animation-delay: 2.2s; }
-  .ev-art i:nth-child(7) { left: 12%; top: 62%; width: 70px; height: 70px; background: rgb(255 200 120 / .16); box-shadow: none; filter: blur(6px); }
-  .ev-art i:nth-child(8) { left: 30%; top: 72%; width: 110px; height: 110px; background: rgb(255 150 90 / .14); box-shadow: none; filter: blur(10px); animation-delay: 1s; }
-  .ev-art i:nth-child(9) { left: 4%; top: 80%; width: 50px; height: 50px; background: rgb(214 140 255 / .16); box-shadow: none; filter: blur(5px); animation-delay: 2s; }
-  @keyframes glow { 50% { opacity: .55; } }
-  @media (prefers-reduced-motion: reduce) { .ev-art i { animation: none; } }
-  .ev-copy { grid-column: 2; padding: clamp(24px, 4vw, 48px); }
-  .ev-copy h2 { color: #fff; font-size: clamp(1.7rem, 4vw, 2.6rem); letter-spacing: -.035em; margin: 8px 0 12px; }
-  .ev-copy p { color: rgb(255 255 255 / .8); max-width: 50ch; }
-  .ev-list { list-style: none; padding: 0; margin: 14px 0 22px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .ev-list li { font-size: .82rem; font-weight: 600; padding: 7px 12px; border-radius: 999px; background: rgb(255 255 255 / .1);
-    border: 1px solid rgb(255 255 255 / .16); }
-  .big-btn { padding: 15px 26px; font-size: 1.02rem; }
-  textarea { font: inherit; width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line);
-    background: var(--surface); color: var(--ink); resize: vertical; }
-  @media (max-width: 860px) { .ev { grid-template-columns: 1fr; min-height: 0; padding-top: 140px;
-    background: linear-gradient(180deg, rgb(12 10 8 / .2), rgb(12 10 8 / .88) 45%), url(/brand/events.jpg) center / cover, #1a120c; }
-    .ev-copy { grid-column: 1; } }
   .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .info .card h3 { margin-bottom: 6px; }
   details { border-bottom: 1px solid var(--line); padding: 16px 2px; }
   details summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; }
   details summary::after { content: "+"; margin-left: auto; font-size: 1.3rem; line-height: 1; color: var(--ink-3); }
   details[open] summary::after { content: "–"; }
-  details p { margin: 10px 0 0; color: var(--ink-2); max-width: 70ch; }
+  details p { margin: 10px 0 0; color: var(--ink-2); max-width: 72ch; }
+  .band { margin-top: clamp(56px, 9vw, 96px); border-radius: 30px; background: var(--green); color: #fff; padding: clamp(26px, 5vw, 48px);
+    display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .band h2 { color: #fff; font-size: clamp(1.5rem, 3.6vw, 2.4rem); margin: 0; letter-spacing: -.035em; }
+  .band .btn { background: #fff; color: var(--night); padding: 15px 26px; }
   footer { border-top: 1px solid var(--line); margin-top: 60px; padding: 28px 0 40px; color: var(--ink-2); font-size: .88rem; }
   footer .wrap { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
   footer a { text-decoration: none; font-weight: 600; }
+  textarea { font: inherit; width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); resize: vertical; }
   .mobile-cta { display: none; }
-  @media (max-width: 860px) {
-    .sport-cards, .how, .duo, .info { grid-template-columns: 1fr; }
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+  @media (max-width: 900px) {
+    .how, .info { grid-template-columns: 1fr; }
     .mobile-cta { display: block; position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 30; }
     .mobile-cta .btn { width: 100%; padding: 15px; box-shadow: var(--shadow-lg); }
     footer { padding-bottom: 90px; }
@@ -127,122 +191,152 @@
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="/"><i></i><span>NetRush</span></a>
-  <nav><a href="#sports">Courts</a><a href="#pricing">Pricing</a><a href="#membership">Membership</a><a href="#events">Events</a><a href="#visit">Visit</a>
+  <nav><a href="#courts">Courts</a><a href="#club">Club</a><a href="#rates">Rates</a><a href="#more">Yoga &amp; events</a><a href="#visit">Visit</a>
     <a href="/portal" class="keep">Login</a><a href="/book" class="cta">Book a court</a></nav>
 </div></header>
 
 <main class="wrap">
-  <section class="lp-hero">
+  <!-- HERO -->
+  <section class="hero">
     <div>
-      <span class="offer-tag hidden" id="offer-tag"></span>
-      <h1>Your court is <em>one tap away.</em></h1>
-      <p class="lead">Badminton, padel and pickleball under one roof. See what's free, pick your hour and book it
-        in under a minute. <span id="lead-pay">Pay online, or reserve now and pay at the venue.</span></p>
-      <div class="row" style="margin-top:22px">
-        <a class="btn lime big" href="/book">Book a court →</a>
-        <a class="btn ghost big" href="#sports">See prices</a></div>
-      <div class="trust">
+      <span class="chip-on-dark"><i></i><span id="hero-chip">Open every day · 6 am – 11 pm</span></span>
+      <h1><span class="s1">Badminton.</span><br><span class="s2">Padel.</span><br><span class="s3">Pickleball.</span></h1>
+      <p class="lead">One arena, five courts, booked in under a minute. Play by the hour, join the NetRush Club, or bring
+        the whole team for an event.</p>
+      <div class="row" style="margin-top:24px">
+        <a class="btn lime" href="/book">Book a court →</a>
+        <a class="btn ghost" href="#club">Join the Club</a></div>
+      <div class="facts">
         <div><b id="t-courts">5</b>courts</div><div><b id="t-hours">6 am – 11 pm</b>every day</div>
-        <div><b>3 sports</b>one arena</div></div>
+        <div><b id="t-players">6</b>players per court</div></div>
     </div>
-    <svg class="court" viewBox="0 0 300 420" aria-hidden="true">
-      <rect x="4" y="4" width="292" height="412" rx="18" fill="#2a5a23" stroke="#c3e6ae" stroke-width="3"/>
-      <g stroke="#ffffff" stroke-opacity=".85" stroke-width="2.5" fill="none">
-        <rect x="30" y="30" width="240" height="360"/><line x1="30" y1="210" x2="270" y2="210" stroke="#c3e6ae" stroke-width="4"/>
-        <line x1="30" y1="150" x2="270" y2="150"/><line x1="30" y1="270" x2="270" y2="270"/>
-        <line x1="150" y1="30" x2="150" y2="150"/><line x1="150" y1="270" x2="150" y2="390"/>
-        <line x1="52" y1="30" x2="52" y2="390"/><line x1="248" y1="30" x2="248" y2="390"/></g>
-      <circle cx="205" cy="110" r="9" fill="#ffffff"/>
-    </svg>
+    <div class="hero-stack" id="hero-stack"></div>
   </section>
 
-  <section id="sports">
-    <div class="sec-head"><div class="eyebrow">Choose your game</div><h2>Three sports. Book any of them now.</h2></div>
-    <div class="sport-cards" id="sport-cards"></div>
+  <!-- COURTS -->
+  <section id="courts" class="sec reveal">
+    <div class="sec-head"><div><span class="kicker">Court hire</span><h2>Pick a court.<br>Play in minutes.</h2></div>
+      <p>Live availability for every court, up to two weeks ahead. Pay online, or reserve now and pay at the venue.</p></div>
+    <div class="courts" id="court-cards"></div>
+    <div class="note-bar">🏸 <span>Every price is <b>per court, per hour</b>, not per person. Bring up to <b id="n-players">6</b> players.</span></div>
   </section>
 
-  <section id="how">
-    <div class="sec-head"><div class="eyebrow">How it works</div><h2>From sofa to court in three steps.</h2></div>
+  <!-- CLUB -->
+  <section id="club" class="sec reveal">
+    <div class="club">
+      <div class="club-top">
+        <div>
+          <span class="kicker">NetRush Club</span>
+          <h2>All three sports.<br><em>One membership.</em></h2>
+          <p class="lead">Badminton, pickleball and padel hours for every month, booked from your member account in
+            seconds. From <b style="color:#fff" id="club-from">₹6,000</b> a month, less when you join for longer.</p>
+        </div>
+        <div class="hours" id="club-hours">
+          <div><b>26</b><span>hours of badminton a month</span></div>
+          <div><b>20</b><span>hours of pickleball a month</span></div>
+          <div><b>7</b><span>hours of padel a month</span></div>
+        </div>
+      </div>
+      <div class="tiers" id="club-tiers"></div>
+      <div class="club-cta">
+        <button class="lime" data-enquire="NetRush Club">Join the Club →</button>
+        <a class="btn ghost" id="club-call" href="#visit">Call the arena</a>
+        <small>Joining takes two minutes at the reception. Your login and invoice arrive on WhatsApp.</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMBERSHIPS -->
+  <section id="memberships" class="sec reveal">
+    <div class="sec-head"><div><span class="kicker">Monthly memberships</span><h2>Play one sport,<br>all month.</h2></div>
+      <p>For regulars of one game. Set up at the reception; renew online from your account.</p></div>
+    <div class="plans3" id="plan-cards"></div>
+    <div class="trial"><div><h3>Not sure yet? Try a paid trial.</h3>
+      <p id="trial-text">Book a paid trial session at the venue before you join. Ask at the reception for the fee.</p></div>
+      <span class="spacer"></span><button class="ghost" data-enquire="Membership & paid trial">Ask about a trial</button></div>
+  </section>
+
+  <!-- YOGA / EVENTS / ACADEMY -->
+  <section id="more" class="sec reveal">
+    <div class="sec-head"><div><span class="kicker">More at NetRush</span><h2>Beyond the courts.</h2></div>
+      <p>Classes, celebrations and coaching. Tell us what you need; we'll call you back, usually within a day.</p></div>
+    <div class="more">
+      <div class="tile t-yoga" id="yoga">
+        <span class="kicker">Yoga classes</span><h3>Breathe, stretch, recover.</h3>
+        <p>Regular yoga batches for players and everyone else. Timings and fees on enquiry.</p>
+        <div class="row"><button class="lime sm" data-enquire="Yoga classes">Enquire →</button><a class="btn ghost sm" data-call href="#visit">Call</a></div>
+        <svg class="deco" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="4"><circle cx="50" cy="20" r="9"/><path d="M50 30v28M50 40 26 52M50 40l24 12M50 58l-20 26M50 58l20 26"/></svg>
+      </div>
+      <div class="tile t-events" id="events">
+        <span class="kicker">Events &amp; arena hire</span><h3>Planning an event?</h3>
+        <p>Birthdays, corporate evenings, tournaments with an after-party, or the whole arena for your group. Our lounge
+          has warm lighting and room to gather.</p>
+        <div class="row"><button class="lime sm" data-enquire="Events & parties">Plan an event →</button>
+          <button class="ghost sm" data-enquire="Arena hire">Hire the arena</button></div>
+      </div>
+      <div class="tile t-academy" id="academy">
+        <span class="kicker">Badminton academy</span><h3>Coaching for juniors and adults.</h3>
+        <p>Small batches by level, from first rally to tournament play. Track schedule, fees and attendance online.</p>
+        <div class="row"><button class="lime sm" data-enquire="Academy">Ask about batches →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RATE CARD -->
+  <section id="rates" class="sec reveal">
+    <div class="sec-head"><div><span class="kicker">Rate card</span><h2>Every price,<br>in one place.</h2></div>
+      <p id="rates-note">All prices in rupees, including taxes.</p></div>
+    <div class="rates">
+      <div class="rate">
+        <h3>Court hire · per court, per hour</h3><table id="r-courts"></table>
+        <h3>NetRush Club · all sports</h3><table id="r-club"></table>
+      </div>
+      <div class="rate">
+        <h3>Monthly memberships</h3><table id="r-plans"></table>
+        <h3>On enquiry</h3><table id="r-ask"></table>
+      </div>
+    </div>
+    <div class="note-bar" id="r-notes"></div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how" class="sec reveal">
+    <div class="sec-head"><div><span class="kicker">How booking works</span><h2>From sofa to court<br>in three steps.</h2></div></div>
     <div class="how">
       <div><h3>Pick a slot</h3><p class="muted">Live availability for every court, up to two weeks ahead. Book one to four hours.</p></div>
-      <div><h3 id="how2-h">Pay now, or reserve</h3><p class="muted" id="how2-p">Pay by UPI, card or netbanking and you're confirmed on the spot. Or reserve
-        and confirm within <span class="rh">3</span> hours.</p></div>
-      <div><h3>Show up and play</h3><p class="muted">Show your booking at the reception and head to your court. Plans changed?
-        Cancel online and the refund is automatic.</p></div>
+      <div><h3 id="how2-h">Pay now, or reserve</h3><p class="muted" id="how2-p">Pay by UPI or card and you're confirmed on the spot. Or reserve and confirm within <span class="rh">3</span> hours.</p></div>
+      <div><h3>Walk in and play</h3><p class="muted">Your entry code arrives on WhatsApp 10 minutes before your slot. Plans changed? Cancel online.</p></div>
     </div>
   </section>
 
-  <section id="membership">
-    <div class="sec-head"><div class="eyebrow">Play more, pay less</div><h2>Membership &amp; academy</h2></div>
-    <div class="duo">
-      <div class="panel dark">
-        <div class="eyebrow" style="color:rgb(255 255 255 / .5)">NetRush membership</div>
-        <div class="big"><span id="m-price">₹2,000</span> <small>/ month</small></div>
-        <ul><li>All courts, one monthly pass</li><li id="m-online">Join and renew online in a minute</li>
-          <li>Reminders before your plan ends, so you never lose a day</li>
-          <li>Refer a friend: <b style="color:#fff" id="m-ref">₹300</b> off your next month when they join</li></ul>
-        <a class="btn lime" href="/portal">Become a member →</a>
-      </div>
-      <div class="panel" id="academy">
-        <div class="eyebrow">Badminton academy</div>
-        <div class="big" style="font-size:1.9rem;margin-top:6px">Coaching for juniors and adults</div>
-        <ul><li>Small batches by level: beginner to advanced</li><li>Qualified coaches, structured sessions</li>
-          <li>Parents and players can track schedule, fees and attendance online</li></ul>
-        <a class="btn" id="academy-call" href="#visit">Ask about batches</a>
-      </div>
-    </div>
+  <section class="band reveal">
+    <div><h2 id="band-h">Your court is one tap away.</h2>
+      <p style="margin:8px 0 0;font-weight:600;color:rgb(255 255 255 / .85)" id="band-p">Pick a sport, a court and a time. It takes less than a minute.</p></div>
+    <span class="spacer"></span><a class="btn" href="/book">Book now →</a>
   </section>
 
-  <section id="pricing">
-    <div class="sec-head"><div class="eyebrow">Pricing</div><h2>Every price, in one place.</h2></div>
-    <div class="price-grid">
-      <div class="card"><h3>Court hire</h3><p class="small muted" id="pr-court-note">Per court, per hour.</p><table id="pr-courts"></table></div>
-      <div class="card"><h3>Memberships</h3><p class="small muted">Set up at the reception; renew online any time.</p><table id="pr-plans"></table></div>
-      <div class="card"><h3>Academy</h3><p class="small muted">Monthly coaching fees.</p><table id="pr-batches"></table></div>
-    </div>
-    <div class="price-notes" id="pr-notes"></div>
-  </section>
-
-  <section id="events">
-    <div class="ev">
-      <div class="ev-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="ev-copy">
-        <div class="eyebrow" style="color:rgb(255 255 255 / .6)">Events &amp; parties</div>
-        <h2>Planning to hold an event?</h2>
-        <p>Our lounge has warm ambient lighting and room to gather: birthdays, team outings, corporate evenings,
-          tournaments with an after-party, or simply a get-together after a game. Tell us what you have in mind and
-          we'll plan it with you.</p>
-        <ul class="ev-list"><li>Birthdays &amp; celebrations</li><li>Corporate &amp; team events</li>
-          <li>Tournaments with courts and lounge</li><li>Private get-togethers</li></ul>
-        <button class="lime big-btn" id="ev-open">Contact us here →</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="cta-band">
-    <div><h2 id="band-h">First time here? Your first booking is on us, a little.</h2>
-      <p style="margin:8px 0 0;font-weight:600" id="band-p">Verify your WhatsApp number while booking and save on your first court.</p></div>
-    <span class="spacer"></span><a class="btn big" href="/book">Book now →</a>
-  </section>
-
-  <section id="visit">
-    <div class="sec-head"><div class="eyebrow">Visit us</div><h2>Find NetRush</h2></div>
+  <!-- VISIT -->
+  <section id="visit" class="sec reveal">
+    <div class="sec-head"><div><span class="kicker">Visit us</span><h2>Find NetRush</h2></div></div>
     <div class="info">
-      <div class="card"><h3>Where</h3><p class="muted" id="v-address"></p><a class="btn ghost sm hidden" id="v-maps" target="_blank" rel="noopener">Open in Maps</a></div>
-      <div class="card"><h3>Hours</h3><p class="muted"><span id="v-hours"></span>, all seven days.</p></div>
-      <div class="card"><h3>Talk to us</h3><p class="muted">Bookings, memberships, academy and events.</p>
-        <a class="btn sm" id="v-call"></a> <a class="btn ghost sm hidden" id="v-ig" target="_blank" rel="noopener">Instagram</a></div>
+      <div class="card"><h3>Where</h3><p class="muted" id="v-address">Ask us on WhatsApp for directions.</p><a class="btn ghost sm hidden" id="v-maps" target="_blank" rel="noopener">Open in Maps</a></div>
+      <div class="card"><h3>Hours</h3><p class="muted"><span id="v-hours">6 am – 11 pm</span>, all seven days.</p></div>
+      <div class="card"><h3>Talk to us</h3><p class="muted">Bookings, the Club, memberships, yoga, academy and events.</p>
+        <a class="btn sm hidden" id="v-call"></a> <button class="ghost sm" data-enquire="Events & parties">Send an enquiry</button>
+        <a class="btn ghost sm hidden" id="v-ig" target="_blank" rel="noopener">Instagram</a></div>
     </div>
   </section>
 
-  <section id="faq">
-    <div class="sec-head"><div class="eyebrow">Good to know</div><h2>Questions</h2></div>
+  <!-- FAQ -->
+  <section id="faq" class="sec reveal">
+    <div class="sec-head"><div><span class="kicker">Good to know</span><h2>Questions</h2></div></div>
     <div class="card">
-      <details><summary>Do I need an account to book?</summary><p>No. Your name and WhatsApp number are enough. If you verify your number with a one-time code you also get the first-booking discount and can manage your bookings online.</p></details>
-      <details><summary>How does “reserve, pay at venue” work?</summary><p id="faq-reserve">We hold your slot for <span class="rh">3</span> hours. Within that time, confirm it by paying online from your booking link or by calling us to pay an advance. Reservations that aren't confirmed are released automatically so others can book.</p></details>
-      <details><summary>Can I cancel?</summary><p id="faq-cancel"></p></details>
-      <details><summary>Do you rent rackets and paddles?</summary><p>Yes, equipment is available at the reception. Ask the team when you arrive.</p></details>
-      <details style="border-bottom:0"><summary>Can I book for a group or an event?</summary><p>Yes. Call us and we'll block the courts you need for tournaments, corporate sessions or parties.</p></details>
+      <details><summary>Is the court price per person?</summary><p>No. Prices are per court, per hour, for up to <span class="np">6</span> players. Split it however you like.</p></details>
+      <details><summary>What's the difference between the Club and a membership?</summary><p>A monthly membership is for one sport. The NetRush Club covers all three, with a set number of court hours each month that you book from your account. Unused hours don't carry over to the next month.</p></details>
+      <details><summary>Do I need an account to book a court?</summary><p>No. Your name and WhatsApp number are enough; your confirmation and entry code come on WhatsApp.</p></details>
+      <details><summary>How does “reserve, pay at venue” work?</summary><p id="faq-reserve">We hold your slot for <span class="rh">3</span> hours. Within that time, pay online from your booking link or call us to confirm. Reservations that aren't confirmed are released automatically.</p></details>
+      <details><summary>Can I cancel?</summary><p id="faq-cancel">Free cancellation up to 24 hours before. 50% back if cancelled 6–24 hours before. No refund after that.</p></details>
+      <details style="border-bottom:0"><summary>Do you rent rackets and paddles?</summary><p>Yes, equipment is available at the reception. Ask the team when you arrive.</p></details>
     </div>
   </section>
 </main>
@@ -250,19 +344,20 @@
 <footer><div class="wrap">
   <a class="logo" href="/"><i></i><span>NetRush</span></a>
   <span>© <span id="year"></span> NetRush. All rights reserved.</span><span class="spacer"></span>
-  <a href="/book">Book a court</a><a href="/portal">Member login</a><a href="/admin">Staff</a>
+  <a href="/book">Book a court</a><a href="#rates">Rate card</a><a href="/portal">Member login</a><a href="/admin">Staff</a>
 </div></footer>
-<!-- event enquiry -->
+
+<!-- enquiry -->
 <div class="sheet-bg hidden" id="ev-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ev-h">
   <form id="ev-form" novalidate>
-    <div class="eyebrow">Events &amp; parties</div>
-    <h2 id="ev-h" style="margin-top:4px">Tell us about your event</h2>
+    <div class="eyebrow" id="ev-eyebrow">Enquiry</div>
+    <h2 id="ev-h" style="margin-top:4px">How can we help?</h2>
     <p class="small muted">We'll call you back, usually within a day.</p>
+    <div class="field"><label for="ev-topic">About</label><select id="ev-topic"></select></div>
     <div class="field"><label for="ev-name">Full name *</label><input id="ev-name" autocomplete="name" required maxlength="80"></div>
-    <div class="field"><label for="ev-phone">Mobile number *</label><input id="ev-phone" inputmode="tel" autocomplete="tel" required placeholder="10-digit mobile"></div>
-    <div class="field"><label for="ev-people">Number of people *</label><input id="ev-people" type="number" inputmode="numeric" min="1" max="2000" required placeholder="e.g. 40"></div>
-    <div class="field"><label for="ev-msg">Message (optional)</label><textarea id="ev-msg" rows="3" maxlength="1000" placeholder="Date, occasion, anything you'd like"></textarea></div>
-    <!-- hidden from people; bots fill it in -->
+    <div class="field"><label for="ev-phone">WhatsApp number *</label><input id="ev-phone" inputmode="tel" autocomplete="tel" required placeholder="10-digit number"></div>
+    <div class="field"><label for="ev-people">Number of people *</label><input id="ev-people" type="number" inputmode="numeric" min="1" max="2000" required value="1"></div>
+    <div class="field"><label for="ev-msg">Message (optional)</label><textarea id="ev-msg" rows="3" maxlength="1000" placeholder="Dates, timings, anything you'd like us to know"></textarea></div>
     <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="ev-website">Website</label><input id="ev-website" tabindex="-1" autocomplete="off"></div>
     <div class="row" style="margin-top:16px"><button type="button" class="ghost" data-close>Cancel</button><span class="spacer"></span>
       <button type="submit" class="lime" id="ev-send">Send enquiry</button></div>
@@ -270,7 +365,7 @@
   <div id="ev-done" class="hidden">
     <div class="eyebrow">Received</div>
     <h2 style="margin-top:4px">Thank you, <span id="ev-who"></span>!</h2>
-    <p class="muted">We've got your enquiry and will call you on <b id="ev-ph"></b> to plan your event.</p>
+    <p class="muted">We've got your enquiry and will call you on <b id="ev-ph"></b>.</p>
     <button class="block" data-close style="margin-top:12px">Done</button>
   </div>
 </div></div>
@@ -281,32 +376,46 @@
 <script>
 $("#year").textContent = new Date().getFullYear();
 const h12 = h => (h % 12 || 12) + (h < 12 || h === 24 ? " am" : " pm");
-const BLURB = { badminton: "Wooden-sprung courts with proper lighting. Singles or doubles.",
-  padel: "The fastest-growing racket sport. Glass court, doubles play.", pickleball: "Easy to learn, hard to stop. Great for all ages." };
-// ---- event enquiry
+const TAGS = { badminton: ["Singles or doubles", "Sprung floor", "Pro lighting"], padel: ["Glass court", "Doubles", "Fastest-growing sport"],
+  pickleball: ["Easy to learn", "All ages", "Doubles"] };
+const ORDER = ["badminton", "padel", "pickleball"];
+const TOPICS_DEFAULT = ["NetRush Club", "Membership & paid trial", "Yoga classes", "Arena hire", "Events & parties", "Academy"];
+
+// gentle reveal on scroll
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))), { threshold: .08 }) : null;
+$$(".reveal").forEach(el => io ? io.observe(el) : el.classList.add("in"));
+
+// ---- enquiries (club, trial, yoga, arena hire, events, academy)
 const evSheet = $("#ev-sheet");
-$("#ev-open").onclick = () => { evSheet.classList.remove("hidden"); $("#ev-form").classList.remove("hidden");
-  $("#ev-done").classList.add("hidden"); $("#ev-name").focus(); };
+function setTopics(list) { $("#ev-topic").innerHTML = list.map(t => `<option>${esc(t)}</option>`).join(""); }
+setTopics(TOPICS_DEFAULT);
+function openEnquiry(topic) {
+  if (topic && [...$("#ev-topic").options].some(o => o.value === topic)) $("#ev-topic").value = topic;
+  $("#ev-eyebrow").textContent = $("#ev-topic").value;
+  evSheet.classList.remove("hidden"); $("#ev-form").classList.remove("hidden"); $("#ev-done").classList.add("hidden"); $("#ev-name").focus();
+}
+$("#ev-topic").onchange = () => { $("#ev-eyebrow").textContent = $("#ev-topic").value; };
+document.addEventListener("click", e => { const b = e.target.closest("[data-enquire]"); if (b) { e.preventDefault(); openEnquiry(b.dataset.enquire); } });
 $$("#ev-sheet [data-close]").forEach(b => b.onclick = () => evSheet.classList.add("hidden"));
 evSheet.addEventListener("click", e => { if (e.target === evSheet) evSheet.classList.add("hidden"); });
 $("#ev-form").onsubmit = async e => {
   e.preventDefault();
   const name = $("#ev-name").value.trim(), phone = $("#ev-phone").value, people = $("#ev-people").value;
   if (name.length < 2) { toast("Please enter your full name", true); return $("#ev-name").focus(); }
-  if (phone.replace(/\D/g, "").length < 10) { toast("Please enter your 10-digit mobile number", true); return $("#ev-phone").focus(); }
+  if (phone.replace(/\D/g, "").length < 10) { toast("Please enter your 10-digit WhatsApp number", true); return $("#ev-phone").focus(); }
   if (!(+people >= 1)) { toast("Please enter the number of people", true); return $("#ev-people").focus(); }
   $("#ev-send").disabled = true;
   try {
-    await api("/api/events/enquire", { name, phone, people, message: $("#ev-msg").value, website: $("#ev-website").value, src: campaign() });
+    await api("/api/events/enquire", { name, phone, people, topic: $("#ev-topic").value, message: $("#ev-msg").value,
+      website: $("#ev-website").value, src: campaign() });
     $("#ev-who").textContent = name.split(" ")[0]; $("#ev-ph").textContent = phone.replace(/\D/g, "").slice(-10);
-    $("#ev-form").classList.add("hidden"); $("#ev-done").classList.remove("hidden"); $("#ev-form").reset();
-  } catch (err) { toast(err.message, true); }
+    $("#ev-form").classList.add("hidden"); $("#ev-done").classList.remove("hidden"); $("#ev-form").reset(); $("#ev-people").value = 1;
+  } catch (err) { toast(err.message.includes("connection") ? "We couldn't send it right now. Please call us instead." : err.message, true); }
   finally { $("#ev-send").disabled = false; }
 };
-if (location.hash === "#event-enquiry") $("#ev-open").click();   // marketing can link straight to the form
+if (location.hash === "#event-enquiry") openEnquiry("Events & parties");   // marketing can link straight to the form
 
-// Prices and details come from the server at the arena. If it's offline, use the last copy this browser saw,
-// else the snapshot Netlify serves (tools/snapshot.py), so the page never shows empty prices.
+// ---- prices and details: the arena's server, else this browser's last copy, else the copy Netlify serves
 const OFFLINE = fetch("/site-info.json").then(r => r.ok ? r.json() : null).catch(() => null);
 function withFallback(path, key) {
   return api(path).then(v => { store.set("nr_info_" + key, JSON.stringify(v)); return v; })
@@ -317,56 +426,82 @@ function withFallback(path, key) {
       throw new Error("no prices");
     });
 }
+const row = (name, sub, price) => `<tr><td><b>${esc(name)}</b>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</td><td>${price}</td></tr>`;
+const sortSports = arr => arr.slice().sort((a, b) => ORDER.indexOf(a.sport) - ORDER.indexOf(b.sport));
 
 withFallback("/api/pricing", "pricing").then(p => {
-  const row = (name, sub, price) => `<tr><td><b>${esc(name)}</b>${sub ? `<span class="tiny">${esc(sub)}</span>` : ""}</td><td>${price}</td></tr>`;
-  $("#pr-courts").innerHTML = "<tbody>" + p.courts.filter(c => c.courts).map(c =>
-    row(SPORT_LABEL[c.sport] || c.sport, `${c.courts} court${c.courts > 1 ? "s" : ""}`, rupees(c.per_hour) + "<span class='tiny'>per hour</span>")).join("") + "</tbody>";
-  const months = d => d >= 360 ? "per year" : d >= 85 ? `for ${Math.round(d / 30)} months` : "per month";
-  $("#pr-plans").innerHTML = "<tbody>" + p.plans.map(pl =>
-    row(pl.name.replace(" (online)", ""), pl.sport ? `${SPORT_LABEL[pl.sport] || pl.sport} only` : "All courts",
-        rupees(pl.price) + `<span class='tiny'>${months(pl.duration_days)}</span>`)).join("") + "</tbody>";
-  $("#pr-batches").innerHTML = p.batches.length ? "<tbody>" + p.batches.map(b =>
-    row(b.name, `${b.days} · ${b.start_time}–${b.end_time}${b.coach ? " · " + b.coach : ""}`, rupees(b.monthly_fee) + "<span class='tiny'>per month</span>")).join("") + "</tbody>"
-    : `<tbody><tr><td class="muted">Batches announced soon. Ask at the reception.</td></tr></tbody>`;
-  $("#pr-notes").innerHTML = [
-    p.first_discount_pct ? `★ ${p.first_discount_pct}% off your first booking` : "",
-    p.referral_reward ? `Refer a friend who joins: ${rupees(p.referral_reward)} off your next month` : "",
-    p.refund_policy,
-  ].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
+  const np = p.players_per_court || 6;
+  $("#n-players").textContent = np; $("#t-players").textContent = np; $$(".np").forEach(e => e.textContent = np);
+  const courts = sortSports(p.courts.filter(c => c.courts));
+  // court cards + hero
+  $("#court-cards").innerHTML = courts.map(c => `<a class="court" style="--c:var(--${c.sport})" href="/book?sport=${c.sport}">
+      <span class="ico">${SPORT_ICON[c.sport] || ""}</span><h3>${SPORT_LABEL[c.sport] || c.sport}</h3>
+      <div><div class="amt">${rupees(c.per_hour)}</div><div class="per">per court / hour · up to ${np} players · ${c.courts} court${c.courts > 1 ? "s" : ""}</div></div>
+      <div class="tags">${(TAGS[c.sport] || []).map(t => `<span>${t}</span>`).join("")}</div>
+      <span class="go">Book ${(SPORT_LABEL[c.sport] || c.sport).toLowerCase()} →</span></a>`).join("");
+  $("#hero-stack").innerHTML = courts.map(c => `<a class="hero-card" style="--c:var(--${c.sport})" href="/book?sport=${c.sport}">
+      <span class="ico">${SPORT_ICON[c.sport] || ""}</span><span><b>${SPORT_LABEL[c.sport] || c.sport}</b><small>${c.courts} court${c.courts > 1 ? "s" : ""} · up to ${np} players</small></span>
+      <span class="pr">${rupees(c.per_hour)}<small>per court / hour</small></span></a>`).join("");
+  // club
+  if (p.club) {
+    const h = p.club.hours, monthly = (p.club.prices.find(x => x.months === 1) || {}).price;
+    $("#club-hours").innerHTML = [["badminton", "badminton"], ["pickleball", "pickleball"], ["padel", "padel"]]
+      .map(([k, l]) => `<div><b>${h[k]}</b><span>hours of ${l} a month</span></div>`).join("");
+    if (monthly) $("#club-from").textContent = rupees(monthly);
+    const best = Math.max(...p.club.prices.map(x => x.months));
+    $("#club-tiers").innerHTML = p.club.prices.map(x => {
+      const save = monthly ? monthly * x.months - x.price : 0;
+      return `<div class="tier ${x.months === best ? "best" : ""}">${x.months === best ? `<span class="flag">Best value</span>` : ""}
+        <span class="len">${x.months === 12 ? "1 year" : x.months + " month" + (x.months > 1 ? "s" : "")}</span>
+        <span class="amt">${rupees(x.price)}</span><span class="pm">${x.months > 1 ? rupees(Math.round(x.price / x.months)) + " a month" : "billed monthly"}</span>
+        ${save > 0 ? `<span class="save">Save ${rupees(save)}</span>` : ""}</div>`;
+    }).join("");
+    $("#r-club").innerHTML = "<tbody>" + p.club.prices.map(x => row(x.months === 12 ? "12 months" : `${x.months} month${x.months > 1 ? "s" : ""}`,
+      x.months === 1 ? `${h.badminton} h badminton · ${h.pickleball} h pickleball · ${h.padel} h padel a month` : "", rupees(x.price))).join("") + "</tbody>";
+  }
+  // memberships
+  const plans = sortSports(p.plans.filter(pl => pl.sport));
+  $("#plan-cards").innerHTML = plans.map(pl => `<div class="plan" style="--c:var(--${pl.sport})"><span class="dot"></span>
+      <h3>${esc(pl.name)}</h3><div class="amt">${rupees(pl.price)} <small>/ month</small></div>
+      <p class="small muted" style="margin:0">${SPORT_LABEL[pl.sport] || pl.sport} all month. Renew online from your account.</p>
+      <button class="ghost sm" style="align-self:flex-start;margin-top:auto" data-enquire="Membership & paid trial">Join at the reception</button></div>`).join("");
+  $("#r-courts").innerHTML = "<tbody>" + courts.map(c => row(SPORT_LABEL[c.sport] || c.sport, `${c.courts} court${c.courts > 1 ? "s" : ""} · up to ${np} players`, rupees(c.per_hour))).join("") + "</tbody>";
+  $("#r-plans").innerHTML = "<tbody>" + plans.map(pl => row(pl.name, "per month", rupees(pl.price))).join("") +
+    p.batches.map(b => row(b.name, `${b.days} · ${b.start_time}–${b.end_time}`, rupees(b.monthly_fee))).join("") + "</tbody>";
+  const ask = [["Paid trial", "At the venue, before you join", p.trial_fee ? rupees(p.trial_fee) : null]]
+    .concat((p.enquiry_only || TOPICS_DEFAULT).filter(t => !/club|membership/i.test(t)).map(t => [t, "Timings and prices on enquiry", null]));
+  $("#r-ask").innerHTML = "<tbody>" + ask.map(([n, s, pr]) => row(n, s, pr || `<span class="ask">Ask us</span>`)).join("") + "</tbody>";
+  if (p.trial_fee) $("#trial-text").textContent = `A paid trial session at the venue costs ${rupees(p.trial_fee)}. Ask at the reception.`;
+  if (p.enquiry_only && p.enquiry_only.length) setTopics(p.enquiry_only);
+  $("#r-notes").innerHTML = [
+    p.first_discount_pct ? `★ <b>${p.first_discount_pct}% off</b> your first online booking` : "",
+    p.referral_reward ? `· Refer a friend who joins: <b>${rupees(p.referral_reward)}</b> off your next month` : "",
+    `· ${esc(p.refund_policy)}`].filter(Boolean).join(" ");
 }).catch(() => {});
 
 withFallback("/api/config", "config").then(cfg => {
   rememberCampaign();
-  const hours = `${h12(cfg.open_hour)} – ${h12(cfg.close_hour)}`, tel = cfg.arena ? cfg.arena.phone.replace(/\s/g, "") : "";
+  const hours = `${h12(cfg.open_hour)} – ${h12(cfg.close_hour)}`;
   $("#t-courts").textContent = cfg.sports.reduce((n, s) => n + s.courts.length, 0);
-  $("#t-hours").textContent = hours; $("#v-hours").textContent = hours;
-  $("#sport-cards").innerHTML = cfg.sports.map(s => `<a class="scard" style="--c:var(--${s.sport})" href="/book?sport=${s.sport}">
-      <span class="ico">${SPORT_ICON[s.sport] || ""}</span><h3>${SPORT_LABEL[s.sport] || s.sport}</h3>
-      <p class="muted small" style="margin:0">${BLURB[s.sport] || ""}</p>
-      <div class="price">${rupees(s.price_per_hour)} <small>/ hour · ${s.courts.length} court${s.courts.length > 1 ? "s" : ""}</small></div>
-      <span class="go">Book ${(SPORT_LABEL[s.sport] || s.sport).toLowerCase()} →</span></a>`).join("");
-  $("#m-price").textContent = rupees(cfg.membership_monthly);
-  $("#m-ref").textContent = rupees(cfg.referral_reward);
-  if (!cfg.online_pay) {   // no payment gateway connected yet: reserve online, pay at the arena
-    $("#lead-pay").textContent = "Reserve online and pay at the venue.";
+  $("#t-hours").textContent = hours; $("#v-hours").textContent = hours; $("#hero-chip").textContent = `Open every day · ${hours}`;
+  if (!cfg.online_pay) {
     $("#how2-h").textContent = "Reserve it";
-    $("#how2-p").innerHTML = `Reserve your slot online in seconds, then confirm it on a quick call within <span class="rh">3</span> hours.`;
-    $("#m-online").textContent = "Join at the reception in a minute";
-    $("#faq-reserve").innerHTML = `We hold your slot for <span class="rh">3</span> hours. Within that time, call us to confirm it or to pay an advance. Reservations that aren't confirmed are released automatically so others can book.`;
+    $("#how2-p").innerHTML = `Reserve your slot online in seconds, then confirm it on a quick call within <span class="rh">3</span> hours and pay at the venue.`;
+    $("#faq-reserve").innerHTML = `We hold your slot for <span class="rh">3</span> hours. Within that time, call us to confirm it or to pay an advance. Reservations that aren't confirmed are released automatically.`;
   }
   $$(".rh").forEach(e => e.textContent = cfg.reserve_hours);
-  $("#faq-cancel").textContent = cfg.refund_policy + " Refunds for online payments go back automatically.";
-  const pct = cfg.first_discount_pct;
-  if (pct && cfg.otp) {
-    $("#offer-tag").textContent = `★ ${pct}% off your first booking`; $("#offer-tag").classList.remove("hidden");
-    $("#band-h").textContent = `New here? Take ${pct}% off your first booking.`;
-  } else { $("#band-h").textContent = "Ready to play?"; $("#band-p").textContent = "Pick a court and a time. It takes less than a minute."; }
+  if (cfg.refund_policy) $("#faq-cancel").textContent = cfg.refund_policy + " Refunds for online payments go back automatically.";
+  if (cfg.first_discount_pct && cfg.otp) {
+    $("#band-h").textContent = `New here? ${cfg.first_discount_pct}% off your first booking.`;
+    $("#band-p").textContent = "Verify your WhatsApp number while booking and it comes off straight away.";
+  }
   if (!cfg.arena) return;   // offline copy without real contact details: keep the page's own text
+  const tel = cfg.arena.phone.replace(/\s/g, "");
   $("#v-address").textContent = cfg.arena.address;
   if (cfg.arena.maps) { $("#v-maps").href = cfg.arena.maps; $("#v-maps").classList.remove("hidden"); }
   if (cfg.arena.instagram) { $("#v-ig").href = cfg.arena.instagram; $("#v-ig").classList.remove("hidden"); }
-  $("#v-call").textContent = "Call " + cfg.arena.phone; $("#v-call").href = "tel:" + tel; $("#academy-call").href = "tel:" + tel;
+  $("#v-call").textContent = "Call " + cfg.arena.phone; $("#v-call").href = "tel:" + tel; $("#v-call").classList.remove("hidden");
+  $("#club-call").href = "tel:" + tel; $$("[data-call]").forEach(a => a.href = "tel:" + tel);
 });
 </script>
 </body>

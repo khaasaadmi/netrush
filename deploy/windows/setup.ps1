@@ -35,6 +35,14 @@ if (-not (Test-Path $envFile)) {
     Write-Host "Created .env from .env.example. Fill it in (see DEPLOY.md), then run this script again." -ForegroundColor Yellow
 }
 
+# --- only Windows administrators and NetRush itself (SYSTEM) may read the keys in .env and the customer data
+#     (SIDs, so it works on any Windows language: S-1-5-18 = SYSTEM, S-1-5-32-544 = Administrators)
+$dataDir = Join-Path $root "data"
+New-Item -ItemType Directory -Force $dataDir | Out-Null
+icacls $envFile /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F" | Out-Null
+icacls $dataDir /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" | Out-Null
+Write-Host "Locked .env and the data folder to administrators. To edit .env later, open Notepad as administrator."
+
 # --- never sleep or hibernate on mains power, and keep running with the lid closed
 powercfg /change standby-timeout-ac 0
 powercfg /change hibernate-timeout-ac 0

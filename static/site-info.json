@@ -1,0 +1,96 @@
+{
+ "pricing": {
+  "courts": [
+   {
+    "sport": "badminton",
+    "per_hour": 1000,
+    "courts": 2
+   },
+   {
+    "sport": "padel",
+    "per_hour": 1800,
+    "courts": 1
+   },
+   {
+    "sport": "pickleball",
+    "per_hour": 500,
+    "courts": 2
+   }
+  ],
+  "online_plan": "Monthly Membership (online)",
+  "plans": [
+   {
+    "id": 1,
+    "name": "Monthly Membership (online)",
+    "sport": null,
+    "duration_days": 30,
+    "price": 2000
+   }
+  ],
+  "batches": [],
+  "slot_min": 60,
+  "refund_policy": "Free cancellation up to 24 hours before. 50% back if cancelled 6–24 hours before. No refund after that.",
+  "first_discount_pct": 15,
+  "referral_reward": 300
+ },
+ "config": {
+  "facility": "NetRush",
+  "sports": [
+   {
+    "sport": "badminton",
+    "price": 1000,
+    "price_per_hour": 1000,
+    "courts": [
+     {
+      "id": "B1",
+      "sport": "badminton",
+      "name": "Badminton Court 1"
+     },
+     {
+      "id": "B2",
+      "sport": "badminton",
+      "name": "Badminton Court 2"
+     }
+    ]
+   },
+   {
+    "sport": "pickleball",
+    "price": 500,
+    "price_per_hour": 500,
+    "courts": [
+     {
+      "id": "K1",
+      "sport": "pickleball",
+      "name": "Pickleball Court 1"
+     },
+     {
+      "id": "K2",
+      "sport": "pickleball",
+      "name": "Pickleball Court 2"
+     }
+    ]
+   },
+   {
+    "sport": "padel",
+    "price": 1800,
+    "price_per_hour": 1800,
+    "courts": [
+     {
+      "id": "P1",
+      "sport": "padel",
+      "name": "Padel Court"
+     }
+    ]
+   }
+  ],
+  "open_hour": 6,
+  "close_hour": 23,
+  "membership_monthly": 2000,
+  "referral_reward": 300,
+  "reserve_hours": 3,
+  "refund_policy": "Free cancellation up to 24 hours before. 50% back if cancelled 6–24 hours before. No refund after that.",
+  "first_discount_pct": 15,
+  "online_pay": false,
+  "otp": false
+ }
+}

@@ -303,6 +303,62 @@ A copy of the database is saved every day into `BACKUP_DIR`; 30 days are kept. P
 leaves the laptop: a Google Drive or OneDrive folder synced on it, or a USB drive. To restore: Task Scheduler →
 NetRush → End, copy a backup over `C:\netrush\data\netrush.db`, run `restart.cmd`.
 
+## 13. Prices on the home page when the laptop is offline
+
+The home page asks the laptop for prices, hours and contact details. If the laptop can't be reached, it shows the
+last copy that browser saw, or else `static/site-info.json`, which Netlify serves. Refresh that file whenever
+prices, plans, academy batches, hours, or the arena's phone or address change:
+```powershell
+python tools/snapshot.py
+```
+(run it while the laptop is online; it copies from the live site), then commit and push `static/site-info.json`.
+
+## 14. Where logins and keys are stored, and keeping them safe
+
+| What | Where | How it's protected |
+|---|---|---|
+| Staff and member passwords | `users` table in `C:\netrush\data\netrush.db` on the laptop | Only a one-way hash (PBKDF2-SHA256, 200,000 rounds, per-user salt). Nobody can read a password back, not even you |
+| Who is logged in | `sessions` table, same database | Random tokens in an HttpOnly cookie, expiring automatically |
+| WhatsApp login codes | `login_otps` table, same database | Hashed, valid 5 minutes, limited tries; never written to the log |
+| Door codes and club serials | `door_codes` / `club_serials` tables | On the terminal only during their slot |
+| Faces | The ZKTeco terminal's own memory | Never leave the terminal |
+| API keys and secrets (WhatsApp token, Razorpay keys, staff default passwords, device secret) | `C:\netrush\.env` on the laptop | Readable only by Windows administrators and NetRush (`setup.ps1` sets this). Never in GitHub (git-ignored) and never on Netlify |
+| Daily backups | `BACKUP_DIR` | Full copies of the database: protect that folder like the laptop itself |
+
+Netlify, GitHub and Cloudflare hold **no customer data and no keys**: only the public pages and the code.
+
+**Keep it safe:**
+1. Give the laptop's Windows account a strong password, and turn on **BitLocker** (Settings → Privacy & security →
+   Device encryption / BitLocker) so a stolen laptop reveals nothing. Save the BitLocker recovery key in the client's
+   Microsoft account.
+2. Keep a copy of `.env` in a **password manager owned by the client** (Bitwarden or 1Password; a "Secure note"
+   with the whole file). That's the only copy outside the laptop. Never send `.env` over WhatsApp or email.
+3. If `BACKUP_DIR` is a Google Drive / OneDrive folder, that account needs **two-step verification** on.
+4. Editing `.env` later: open **Notepad as administrator** → File → Open `C:\netrush\.env` → save → `restart.cmd`.
+
+## 15. Handing over to the client
+
+Every account should **belong to the client**, with you added as a team member, so they keep control if you part
+ways:
+
+| Account | Owner | You |
+|---|---|---|
+| GoDaddy (domain) | Client | Delegate access if needed |
+| Cloudflare (DNS, tunnel) | Client | Members → invite as Administrator |
+| Netlify (pages) | Client's team | Team member |
+| GitHub `khaasaadmi/netrush` | Client's account or organisation (Settings → Transfer) | Collaborator |
+| Meta Business / WhatsApp | Client | Added as a person (section 6.1) |
+| Razorpay | Client | Team member with a developer role |
+| The laptop's Windows admin login | Client | Your own separate admin user, removable |
+
+At handover:
+1. Put the final `.env` in the client's password manager.
+2. **Change every secret you've seen:** a new WhatsApp system-user token, new Razorpay keys (Regenerate), new staff
+   passwords (Admin → Team & health), a new `DEVICE_SECRET`. Update `.env` and run `restart.cmd`.
+3. Give the client this file, GO-LIVE.md, the admin login and the BitLocker recovery key.
+4. Agree in writing who looks after updates (`update.cmd`), backups and the terminal, and how you get access for
+   support (e.g. an AnyDesk / Chrome Remote Desktop session the client starts, rather than standing remote access).
+
 ## Launch-day checklist
 
 1. <https://netrush.in/healthz> shows `{"ok": true}`.

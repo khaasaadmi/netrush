@@ -305,7 +305,20 @@ $("#ev-form").onsubmit = async e => {
 };
 if (location.hash === "#event-enquiry") $("#ev-open").click();   // marketing can link straight to the form
 
-api("/api/pricing").then(p => {
+// Prices and details come from the server at the arena. If it's offline, use the last copy this browser saw,
+// else the snapshot Netlify serves (tools/snapshot.py), so the page never shows empty prices.
+const OFFLINE = fetch("/site-info.json").then(r => r.ok ? r.json() : null).catch(() => null);
+function withFallback(path, key) {
+  return api(path).then(v => { store.set("nr_info_" + key, JSON.stringify(v)); return v; })
+    .catch(async () => {
+      try { const c = JSON.parse(store.get("nr_info_" + key) || "null"); if (c) return c; } catch (e) {}
+      const s = await OFFLINE;
+      if (s && s[key]) return s[key];
+      throw new Error("no prices");
+    });
+}
+
+withFallback("/api/pricing", "pricing").then(p => {
   const row = (name, sub, price) => `<tr><td><b>${esc(name)}</b>${sub ? `<span class="tiny">${esc(sub)}</span>` : ""}</td><td>${price}</td></tr>`;
   $("#pr-courts").innerHTML = "<tbody>" + p.courts.filter(c => c.courts).map(c =>
     row(SPORT_LABEL[c.sport] || c.sport, `${c.courts} court${c.courts > 1 ? "s" : ""}`, rupees(c.per_hour) + "<span class='tiny'>per hour</span>")).join("") + "</tbody>";
@@ -323,9 +336,9 @@ api("/api/pricing").then(p => {
   ].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
 }).catch(() => {});
 
-api("/api/config").then(cfg => {
+withFallback("/api/config", "config").then(cfg => {
   rememberCampaign();
-  const hours = `${h12(cfg.open_hour)} – ${h12(cfg.close_hour)}`, tel = cfg.arena.phone.replace(/\s/g, "");
+  const hours = `${h12(cfg.open_hour)} – ${h12(cfg.close_hour)}`, tel = cfg.arena ? cfg.arena.phone.replace(/\s/g, "") : "";
   $("#t-courts").textContent = cfg.sports.reduce((n, s) => n + s.courts.length, 0);
   $("#t-hours").textContent = hours; $("#v-hours").textContent = hours;
   $("#sport-cards").innerHTML = cfg.sports.map(s => `<a class="scard" style="--c:var(--${s.sport})" href="/book?sport=${s.sport}">
@@ -349,6 +362,7 @@ api("/api/config").then(cfg => {
     $("#offer-tag").textContent = `★ ${pct}% off your first booking`; $("#offer-tag").classList.remove("hidden");
     $("#band-h").textContent = `New here? Take ${pct}% off your first booking.`;
   } else { $("#band-h").textContent = "Ready to play?"; $("#band-p").textContent = "Pick a court and a time. It takes less than a minute."; }
+  if (!cfg.arena) return;   // offline copy without real contact details: keep the page's own text
   $("#v-address").textContent = cfg.arena.address;
   if (cfg.arena.maps) { $("#v-maps").href = cfg.arena.maps; $("#v-maps").classList.remove("hidden"); }
   if (cfg.arena.instagram) { $("#v-ig").href = cfg.arena.instagram; $("#v-ig").classList.remove("hidden"); }

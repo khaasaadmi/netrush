@@ -11,17 +11,7 @@ def seed(c):
     from .auth import hash_password
 
     c.executemany("INSERT INTO courts(id,sport,name) VALUES(?,?,?)", config.COURTS)
-    c.executemany(
-        "INSERT INTO plans(name,sport,duration_days,price) VALUES(?,?,?,?)",
-        [
-            ("Badminton Monthly", "badminton", 30, 2500),
-            ("Badminton Quarterly", "badminton", 90, 6500),
-            ("Pickleball Monthly", "pickleball", 30, 3500),
-            ("Padel Monthly", "padel", 30, 6000),
-            ("All-Access Monthly", None, 30, 9000),
-        ],
-    )
-    ensure_online_plan(c)  # plan 6: the membership sold in the portal
+    ensure_online_plan(c)  # the monthly membership (ONLINE_MEMBERSHIP_MONTHLY), sold at the desk and in the portal
     now = clock.fmt(clock.now())
     c.execute(
         "INSERT INTO users(name,phone,is_admin,role,password_hash,created_at) VALUES(?,?,1,'admin',?,?)",

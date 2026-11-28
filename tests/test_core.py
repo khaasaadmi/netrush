@@ -62,6 +62,11 @@ def load_people(c):
     They take user ids 2-5 (member IDs NR-0002 to NR-0005); the seeded receptionist moves aside."""
     from datetime import timedelta as td
     c.execute("UPDATE users SET id=90 WHERE role='reception'")
+    c.execute("UPDATE plans SET id=6")   # the one real plan; test plans take 1-5 as they always have
+    c.executemany("INSERT INTO plans(id,name,sport,duration_days,price) VALUES(?,?,?,?,?)", [
+        (1, "Badminton Monthly", "badminton", 30, 2500), (2, "Badminton Quarterly", "badminton", 90, 6500),
+        (3, "Pickleball Monthly", "pickleball", 30, 3500), (4, "Padel Monthly", "padel", 30, 6000),
+        (5, "All-Access Monthly", None, 30, 9000)])
     now = clock.fmt(clock.now())
     d = lambda n: (clock.today() + td(days=n)).isoformat()
     for uid, name, phone, lock in ((2, "Aarav Mehta", "9000000001", "101"), (3, "Diya Sharma", "9000000002", "102"),

@@ -135,6 +135,13 @@
   ],
   "open_hour": 6,
   "close_hour": 23,
+  "arena": {
+   "phone": "+91 99266 86970",
+   "address": "68/8, Tejpur Gadbadi, Devendra Nagar Service Lane, Near MPEB Annapurna Zone Office, Chanakyapuri Square, Annapurna Road, Indore, Madhya Pradesh",
+   "maps": "https://www.google.com/maps/search/?api=1&query=NetRush%2C+68%2F8%2C+Tejpur+Gadbadi%2C+Devendra+Nagar+Service+Lane%2C+Near+MPEB+Annapurna+Zone+Office%2C+Chanakyapuri+Square%2C+Annapurna+Road%2C+Indore%2C+Madhya+Pradesh",
+   "whatsapp": "https://wa.me/919926686970",
+   "instagram": ""
+  },
   "referral_reward": 300,
   "reserve_hours": 3,
   "refund_policy": "Free cancellation up to 24 hours before. 50% back if cancelled 6–24 hours before. No refund after that.",

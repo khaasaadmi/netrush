@@ -71,9 +71,13 @@ EVENT_NOTIFY_PHONE = env("EVENT_NOTIFY_PHONE", "")
 EVENT_NOTIFY_CHANNEL = env("EVENT_NOTIFY_CHANNEL", "whatsapp")
 
 # Shown on the landing page, reservations and messages.
-ARENA_PHONE = env("ARENA_PHONE", "+91 90000 00000")
-ARENA_ADDRESS = env("ARENA_ADDRESS", "NetRush Arena (address coming soon)")
-ARENA_MAPS_URL = env("ARENA_MAPS_URL", "")
+ARENA_PHONE = env("ARENA_PHONE", "+91 99266 86970")
+ARENA_ADDRESS = env("ARENA_ADDRESS", "68/8, Tejpur Gadbadi, Devendra Nagar Service Lane, Near MPEB Annapurna Zone Office, Chanakyapuri Square, Annapurna Road, Indore, Madhya Pradesh")
+# Google Maps: a search for the address, unless a share link from Google Maps is set
+ARENA_MAPS_URL = env("ARENA_MAPS_URL") or ("https://www.google.com/maps/search/?api=1&query="
+                                           + __import__("urllib.parse").parse.quote_plus("NetRush, " + ARENA_ADDRESS))
+# WhatsApp chat link for the arena's number (wa.me wants the digits only, with the country code)
+ARENA_WHATSAPP = env("ARENA_WHATSAPP") or ("https://wa.me/" + "".join(ch for ch in ARENA_PHONE if ch.isdigit()))
 ARENA_INSTAGRAM = env("ARENA_INSTAGRAM", "")
 
 # Door code: works from this many minutes before the slot until the slot ends.

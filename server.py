@@ -82,6 +82,7 @@ def get_config(req):
             "reserve_hours": config.RESERVE_HOLD_HOURS, "reserve_min_lead_min": config.RESERVE_MIN_LEAD_MIN,
             "open_hour": config.OPEN_HOUR, "close_hour": config.CLOSE_HOUR,
             "arena": {"phone": config.ARENA_PHONE, "address": config.ARENA_ADDRESS, "maps": config.ARENA_MAPS_URL,
+                      "whatsapp": config.ARENA_WHATSAPP,
                       "instagram": config.ARENA_INSTAGRAM},
             "membership_months": config.MEMBERSHIP_MONTH_OPTIONS,
             "players_per_court": config.PLAYERS_PER_COURT, "club_monthly": config.CLUB_PRICE_MONTHLY,

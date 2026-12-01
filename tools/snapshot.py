@@ -45,7 +45,7 @@ def main():
     pricing, cfg = from_local() if "--local" in sys.argv else from_live()
     cfg = {k: cfg[k] for k in CONFIG_KEYS if k in cfg}
     cfg["otp"] = False          # the offline copy never offers the code-based discount
-    if (cfg.get("arena") or {}).get("phone", "").endswith("90000 00000"):
+    if (cfg.get("arena") or {}).get("phone", "").strip() in ("", "+91"):
         cfg.pop("arena")        # placeholder phone: keep the page's own text instead of publishing it
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump({"pricing": pricing, "config": cfg}, f, ensure_ascii=False, indent=1)

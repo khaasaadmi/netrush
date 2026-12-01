@@ -77,7 +77,10 @@ ARENA_ADDRESS = env("ARENA_ADDRESS", "68/8, Tejpur Gadbadi, Devendra Nagar Servi
 ARENA_MAPS_URL = env("ARENA_MAPS_URL") or ("https://www.google.com/maps/search/?api=1&query="
                                            + __import__("urllib.parse").parse.quote_plus("NetRush, " + ARENA_ADDRESS))
 # WhatsApp chat link for the arena's number (wa.me wants the digits only, with the country code)
-ARENA_WHATSAPP = env("ARENA_WHATSAPP") or ("https://wa.me/" + "".join(ch for ch in ARENA_PHONE if ch.isdigit()))
+# The website's WhatsApp buttons open a chat with this first message already typed, so visitors never need to call
+ARENA_WHATSAPP_TEXT = env("ARENA_WHATSAPP_TEXT", "Hi NetRush! I have a query.")
+ARENA_WHATSAPP = (env("ARENA_WHATSAPP") or ("https://wa.me/" + "".join(ch for ch in ARENA_PHONE if ch.isdigit()))) \
+    + "?text=" + __import__("urllib.parse").parse.quote(ARENA_WHATSAPP_TEXT)
 ARENA_INSTAGRAM = env("ARENA_INSTAGRAM", "")
 
 # Door code: works from this many minutes before the slot until the slot ends.

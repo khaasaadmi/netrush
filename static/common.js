@@ -91,6 +91,23 @@ function channelPicker(el, channels, chosen) {
   });
 }
 
+// WhatsApp chat with NetRush, the first message already typed. `about` adds what it's about.
+function waLink(base, about) {
+  if (!base) return "";
+  const u = new URL(base);
+  if (about) u.searchParams.set("text", `Hi NetRush! I'd like to know about ${about}.`);
+  return u.toString();
+}
+const WA_ICON = `<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.6c.2.2 2.4 3.7 5.8 5.1 2.9 1.1 3.5.9 4.1.8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>`;
+function whatsappFab(base) {
+  if (!base || $(".wa-fab")) return;
+  const a = document.createElement("a");
+  a.className = "wa-fab"; a.href = base; a.target = "_blank"; a.rel = "noopener";
+  a.setAttribute("aria-label", "Chat with NetRush on WhatsApp");
+  a.innerHTML = WA_ICON + "<span>Chat on WhatsApp</span>";
+  document.body.append(a);
+}
+
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }

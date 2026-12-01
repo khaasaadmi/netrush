@@ -230,6 +230,12 @@
     <!-- DOOR (only when the lock is switched on) -->
     <section data-panel="door" class="stack hidden">
       <div class="page-head"><div><div class="eyebrow">Access</div><h1 style="margin-top:4px">Door</h1></div></div>
+      <div class="card"><div class="section-head"><div><h2>Door terminal</h2><p class="small muted" style="margin:0" id="t-status">…</p></div>
+          <span class="spacer"></span><button class="sm" id="t-check">Check connection now</button></div>
+        <h3 style="margin-top:14px">Faces on the terminal</h3>
+        <p class="small muted">Everyone enrolled on the machine. Link each face to the member it belongs to: their door access then
+          follows their plan automatically (blocked the day it lapses, back the moment they renew). Faces stay on the machine.</p>
+        <div class="table-scroll"><table id="t-users"></table></div></div>
       <div class="card"><h2>Access log</h2><div class="table-scroll"><table id="d-log"></table></div></div>
     </section>
 
@@ -377,7 +383,7 @@ $("#logout").onclick = async e => { e.preventDefault(); await api("/api/auth/log
 function openTab(tab) {
   $$(".side button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === tab));
   $$("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== tab));
-  ({ people: loadPeople, club: loadClub, analytics: loadAnalytics, health: loadHealth, pay: loadDaybook, events: loadEvents }[tab] || (() => {}))();
+  ({ people: loadPeople, club: loadClub, door: () => loadTerminal(), analytics: loadAnalytics, health: loadHealth, pay: loadDaybook, events: loadEvents }[tab] || (() => {}))();
   history.replaceState(null, "", "#" + tab);
 }
 $$(".side button").forEach(b => b.onclick = () => openTab(b.dataset.tab));
@@ -885,6 +891,39 @@ function renderDoor() {
       <td>${esc(a.name || (a.ref ? "booking " + a.ref : "—"))}</td><td>${a.granted ? `<span class="pill ok">opened</span>` : `<span class="pill bad">denied</span>`}</td>
       <td class="small muted">${esc(a.detail)}</td></tr>`).join("") + "</tbody>";
 }
+// ---------------- door terminal: status + faces ↔ members
+let T_PEOPLE = null;
+async function loadTerminal(data) {
+  try {
+    const t = data || await api("/api/admin/terminal");
+    T_PEOPLE = T_PEOPLE || (await api("/api/admin/people")).people;
+    const st = t.status;
+    $("#t-status").innerHTML = !t.enabled ? `Switched off. Set <code>LOCK_ENABLED=1</code> and <code>LOCK_PROVIDER=zkteco</code> in .env.`
+      : st.error ? `<span style="color:var(--bad)"><b>Can't reach the terminal at ${esc(t.ip)}.</b> ${esc(st.error)}</span>`
+      : st.ok_at ? `<span style="color:var(--ok)"><b>Connected</b></span> to ${esc(t.ip)} · last sync ${hhmm(st.ok_at)}`
+      : `Waiting for the first sync with ${esc(t.ip)}…`;
+    const opts = p => `<option value="">Not linked</option>` + T_PEOPLE.map(x => `<option value="${x.id}" ${p && p.id === x.id ? "selected" : ""}>${esc(x.name)} · ${x.member_id} · ${x.phone}</option>`).join("");
+    $("#t-users").innerHTML = `<thead><tr><th>Terminal ID</th><th>Name on terminal</th><th>Status</th><th>NetRush member</th></tr></thead><tbody>` +
+      (t.users.length ? t.users.map(u => `<tr><td class="num"><b>${esc(u.user_id)}</b></td><td>${esc(u.name) || `<span class="faint">—</span>`}</td>
+        <td><span class="pill ${u.state === "can enter" ? "ok" : u.state === "blocked" ? "bad" : "plain"}">${esc(u.state)}</span></td>
+        <td>${u.admin ? `<span class="small muted">Terminal administrator (never changed)</span>`
+          : `<select data-tlink="${esc(u.user_id)}" style="min-width:240px">${opts(u.linked)}</select>`}</td></tr>`).join("")
+        : `<tr><td colspan="4"><div class="empty">No list yet. Press "Check connection now".</div></td></tr>`) + "</tbody>";
+    $$("[data-tlink]").forEach(s => s.onchange = async () => {
+      try { await api("/api/admin/terminal/link", { lock_user_id: s.dataset.tlink, user_id: s.value ? +s.value : null });
+        toast(s.value ? "Linked. Their access now follows their plan." : "Unlinked"); T_PEOPLE = null; loadTerminal(); }
+      catch (e) { toast(e.message, true); }
+    });
+  } catch (e) { $("#t-status").textContent = e.message; }
+}
+$("#t-check").onclick = async () => {
+  $("#t-check").disabled = true; $("#t-check").textContent = "Checking…";
+  try { const r = await api("/api/admin/terminal/check", {}); toast(r.ok ? "Terminal reached and synced" : "Couldn't reach the terminal", !r.ok);
+    loadTerminal({ enabled: true, ip: (await api("/api/admin/terminal")).ip, status: r.status, users: r.users }); }
+  catch (e) { toast(e.message, true); }
+  finally { $("#t-check").disabled = false; $("#t-check").textContent = "Check connection now"; }
+};
+
 function renderMsgs() {
   const n = A.ov.notifications;
   $("#m-log").innerHTML = `<thead><tr><th>When</th><th>To</th><th>Channel</th><th>Type</th><th>Message</th><th></th></tr></thead><tbody>` +

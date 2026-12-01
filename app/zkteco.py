@@ -83,6 +83,10 @@ def _sync(conn):
               "entries": 0, "unsafe": []}
     users = conn.get_users()
     by_id = {str(u.user_id): u for u in users}
+    # remember who is enrolled (not the temporary code users), for linking faces to members in Admin → Door
+    db.kv_set("zk_users", json.dumps([{"user_id": str(u.user_id), "name": u.name or "", "group": str(u.group_id or ""),
+                                       "admin": bool(u.privilege)} for u in users
+                                      if not (u.name or "").startswith(CODE_NAME)]))
     used_uids = {u.uid for u in users}
 
     def free_uid(prefer=None):
@@ -171,6 +175,32 @@ def _read_log(conn):
     if added and config.ZK_CLEAR_LOGS:
         conn.clear_attendance()
     return added
+
+
+def terminal_users():
+    """Everyone enrolled on the terminal (as of the last sync), with the NetRush person each one is linked to."""
+    out = []
+    for u in json.loads(db.kv_get("zk_users") or "[]"):
+        p = db.one("SELECT id, name, phone FROM users WHERE lock_user_id=?", u["user_id"])
+        u["linked"] = p and {"id": p["id"], "name": p["name"], "phone": p["phone"]}
+        u["state"] = "terminal admin" if u["admin"] else ("can enter" if u["group"] == str(config.ZK_ACTIVE_GROUP)
+                                                         else "blocked" if u["group"] == str(config.ZK_BLOCKED_GROUP)
+                                                         else f"group {u['group'] or '?'}")
+        out.append(u)
+    return sorted(out, key=lambda u: (u["linked"] is not None, u["user_id"].zfill(9)))
+
+
+def link(lock_user_id, user_id):
+    """Link a face on the terminal (its user ID) to a NetRush member. Their access then follows their plan."""
+    lock_user_id = str(lock_user_id or "").strip()
+    if not lock_user_id:
+        raise ZKError("Choose a terminal user")
+    db.conn().execute("UPDATE users SET lock_user_id=NULL WHERE lock_user_id=?", (lock_user_id,))
+    if user_id:
+        if not db.one("SELECT 1 AS x FROM users WHERE id=? AND role IS NULL", int(user_id)):
+            raise ZKError("Person not found")
+        db.conn().execute("UPDATE users SET lock_user_id=? WHERE id=?", (lock_user_id, int(user_id)))
+    return terminal_users()
 
 
 def status():

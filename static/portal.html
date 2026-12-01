@@ -114,6 +114,7 @@ if (/^nr-?\d+$/i.test(q0.get("ref") || "")) store.set("nr_ref", q0.get("ref").to
 
 async function load() {
   CFG = CFG || await api("/api/config");
+  whatsappFab(CFG.arena && CFG.arena.whatsapp);
   rememberCampaign();
   $("#facility").textContent = CFG.facility; document.title = "My " + CFG.facility;
   $("#rprice").textContent = CFG.referral_reward;

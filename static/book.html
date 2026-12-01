@@ -112,6 +112,7 @@ const digits = v => v.replace(/\D/g, "").slice(-10);
 
 async function init() {
   S.cfg = await api("/api/config");
+  whatsappFab(S.cfg.arena && S.cfg.arena.whatsapp);
   rememberCampaign();
   document.title = "Book a Court · " + S.cfg.facility;
   $("#facility").textContent = S.cfg.facility;

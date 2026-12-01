@@ -204,6 +204,30 @@ No webhook is needed: the server only sends.
 The server keeps the terminal in step by itself every 30 seconds: it adds door codes whose window is open, deletes
 finished or cancelled ones, blocks or unblocks members, and reads the entry log.
 
+**Ask the lock technician for (or to set up):**
+
+| What | Why | Goes in |
+|---|---|---|
+| The terminal's **IP address**, made **fixed** in the router (DHCP reservation) | So the laptop always finds it | `ZK_IP` |
+| The **port** (normally `4370`) | The connection | `ZK_PORT` |
+| The **Comm Key** / communication password (Menu → Comm. → PC Connection; `0` = none) | Without it the terminal refuses the laptop | `ZK_COMM_KEY` |
+| Confirmation that **PC / SDK connection over the network (TCP 4370) is on**, not only the cloud (ADMS) mode | NetRush talks to the terminal directly on the arena network | – |
+| **Access group 1** = opening hours, **group 2** = no access time | Members who lapse move to 2, and back to 1 when they renew | `ZK_ACTIVE_GROUP=1`, `ZK_BLOCKED_GROUP=2` |
+| Exactly **what a guest types** for a code (e.g. code, OK, code again, OK) | Printed in the door-code WhatsApp message | `DOOR_KEYPAD_STEPS` + the `door_code` template |
+| A **terminal administrator** stays on the machine (their own face / PIN) | NetRush never touches administrators; it's your way in if anything goes wrong | – |
+| The laptop and terminal on the **same router / network** | The laptop must reach the terminal's IP | – |
+
+Then in `.env`: `LOCK_ENABLED=1`, `LOCK_PROVIDER=zkteco`, the values above → `restart.cmd`.
+
+**Linking the faces that are already on the machine:** faces stay on the terminal (that's fine and intended; nothing
+needs to be re-enrolled). NetRush only needs to know which terminal user ID belongs to which member:
+1. Add the members in Admin → People (or with **Existing member** on launch day).
+2. Admin → **Door → Check connection now**. It should say **Connected**, and list every face on the machine with its
+   terminal ID and name.
+3. Next to each face, choose the member it belongs to. From then on that person's door access follows their plan:
+   blocked the day it lapses (their face stays enrolled), open again the moment they renew. New members later:
+   enrol the face on the terminal, then link it here the same way.
+
 1. **Access groups** (Menu → Access Control): group **1** with a time zone covering opening hours (may enter),
    group **2** with a time zone that never allows entry (lapsed members). These are `ZK_ACTIVE_GROUP=1` and
    `ZK_BLOCKED_GROUP=2`.

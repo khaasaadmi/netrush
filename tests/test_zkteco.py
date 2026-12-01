@@ -151,3 +151,41 @@ class ZKTecoTests(Base):
             self.assertEqual(self.t.by_user_id("104").group_id, config.ZK_ACTIVE_GROUP)
         finally:
             config.ACADEMY_DOOR_ACCESS = False
+
+
+class TerminalLinkTests(Base):
+    """Faces already enrolled on the machine are listed in Admin → Door and linked to members there."""
+
+    def setUp(self):
+        super().setUp()
+        self.saved = (config.LOCK_PROVIDER, zkteco.connect)
+        config.LOCK_PROVIDER = "zkteco"
+        self.t = FakeTerminal()
+        zkteco.connect = lambda: self.t
+        self.t.add(1, "1", "Admin", privilege=14)
+        self.t.add(5, "201", "Meera face")          # enrolled before NetRush knew about her
+
+    def tearDown(self):
+        config.LOCK_PROVIDER, zkteco.connect = self.saved
+        super().tearDown()
+
+    def test_list_link_and_follow_the_plan(self):
+        self.run_quiet(zkteco.sync)
+        users = {u["user_id"]: u for u in zkteco.terminal_users()}
+        self.assertEqual(set(users), {"1", "201"})
+        self.assertEqual(users["1"]["state"], "terminal admin")
+        self.assertIsNone(users["201"]["linked"])
+        kabir = db.one("SELECT id FROM users WHERE phone='9000000003'")["id"]   # active plan, no face yet
+        zkteco.link("201", kabir)
+        self.assertEqual(db.one("SELECT lock_user_id FROM users WHERE id=?", kabir)["lock_user_id"], "201")
+        self.run_quiet(zkteco.sync)
+        self.assertEqual(self.t.by_user_id("201").group_id, config.ZK_ACTIVE_GROUP)      # may enter
+        self.assertEqual({u["user_id"]: u["state"] for u in zkteco.terminal_users()}["201"], "can enter")
+        zkteco.link("201", None)                                                          # unlink
+        self.assertIsNone(db.one("SELECT lock_user_id FROM users WHERE id=?", kabir)["lock_user_id"])
+
+    def test_code_users_are_not_listed(self):
+        clock.set_now(datetime(2026, 9, 28, 9, 55))
+        self.book_and_pay("P1", "10:00")
+        self.run_quiet(zkteco.sync)
+        self.assertEqual({u["user_id"] for u in zkteco.terminal_users()}, {"1", "201"})

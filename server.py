@@ -619,6 +619,32 @@ def collect_balance(req):
                                        b.get("method") or "cash")}
 
 
+@route("GET", "/api/admin/terminal", "staff")
+def terminal(req):
+    """Door terminal: connection status and the faces enrolled on it, linked (or not) to members."""
+    from app import zkteco
+    return {"enabled": zkteco.enabled(), "ip": config.ZK_IP, "status": zkteco.status(), "users": zkteco.terminal_users()}
+
+
+@route("POST", "/api/admin/terminal/check", "staff")
+def terminal_check(req):
+    """Connect to the terminal now (instead of waiting for the next 30-second pass)."""
+    from app import zkteco
+    if not zkteco.enabled():
+        raise HttpError(400, "The door terminal is switched off. Set LOCK_ENABLED=1 and LOCK_PROVIDER=zkteco in .env.")
+    report = zkteco.sync()
+    return {"ok": report is not None, "status": zkteco.status(), "users": zkteco.terminal_users()}
+
+
+@route("POST", "/api/admin/terminal/link", "staff")
+def terminal_link(req):
+    from app import zkteco
+    try:
+        return {"users": zkteco.link(req.body.get("lock_user_id"), req.body.get("user_id"))}
+    except zkteco.ZKError as e:
+        raise HttpError(400, str(e))
+
+
 @route("GET", "/api/admin/club", "staff")
 def club_roster(req):
     return {"members": club.roster(), "hours_per_month": config.CLUB_HOURS,

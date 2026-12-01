@@ -46,6 +46,7 @@ let CFG, POLICY, timer;
 
 async function load() {
   CFG = await api("/api/config");
+  whatsappFab(CFG.arena && CFG.arena.whatsapp);
   $("#facility").textContent = CFG.facility;
   let r;
   try { r = await api(`/api/booking?ref=${encodeURIComponent(REF)}&k=${encodeURIComponent(K)}`); }

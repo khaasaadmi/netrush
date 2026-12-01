@@ -370,6 +370,14 @@ code.big { font-size: 1.05rem; font-weight: 800; letter-spacing: .18em; font-fam
 .kv dt { color: var(--ink-3); font-weight: 600; }
 .kv dd { margin: 0; font-weight: 700; }
 .login { max-width: 420px; margin: 40px auto; }
+/* floating "chat on WhatsApp" button on the public pages */
+.wa-fab { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: inline-flex; align-items: center; gap: 10px;
+  background: #25d366; color: #fff; text-decoration: none; font-weight: 800; font-size: .92rem; padding: 12px 18px 12px 14px;
+  border-radius: 999px; box-shadow: 0 10px 30px rgb(0 0 0 / .25); transition: transform .15s; }
+.wa-fab:hover { transform: translateY(-2px); }
+.wa-fab svg { width: 26px; height: 26px; flex: none; }
+@media (max-width: 900px) { .wa-fab { bottom: 84px; right: 12px; padding: 12px; } .wa-fab span { display: none; } }
+@media print { .wa-fab { display: none !important; } }
 .serials { display: flex; flex-wrap: wrap; gap: 6px; }
 .serials .pill code { font-size: .78rem; letter-spacing: .06em; }
 .club-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
